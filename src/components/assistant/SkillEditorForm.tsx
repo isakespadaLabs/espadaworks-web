@@ -49,7 +49,8 @@ export function SkillEditorForm({ editing, onCancel, onSaved }: SkillEditorFormP
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
-      .slice(0, 80);
+      .slice(0, 80)
+      .replace(/-+$/g, '');
 
     if (cleanName.length < 2) {
       setError('El nombre debe tener al menos 2 caracteres reales.');
@@ -66,7 +67,7 @@ export function SkillEditorForm({ editing, onCancel, onSaved }: SkillEditorFormP
 
     const allowedTools = allowedToolsText
       .split(',')
-      .map((s) => s.trim())
+      .map((s) => s.trim().slice(0, 80))
       .filter(Boolean)
       .slice(0, 30);
 
