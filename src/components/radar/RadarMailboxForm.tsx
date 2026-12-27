@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { HelpCircle, Lock, Save, X } from 'lucide-react';
+import { ExternalLink, HelpCircle, Lock, Save, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
@@ -16,12 +16,87 @@ import {
   type MailboxPublicView,
 } from '@/lib/brain/mailbox.client';
 
-const PRESETS: Array<{ key: MailboxPresetKey; label: string; host: string; port: number; secure: boolean }> = [
-  { key: 'gmail', label: 'Gmail', host: 'imap.gmail.com', port: 993, secure: true },
-  { key: 'outlook', label: 'Outlook / M365', host: 'outlook.office365.com', port: 993, secure: true },
-  { key: 'icloud', label: 'iCloud', host: 'imap.mail.me.com', port: 993, secure: true },
-  { key: 'zoho', label: 'Zoho', host: 'imap.zoho.eu', port: 993, secure: true },
-  { key: 'custom', label: 'IMAP propio', host: '', port: 993, secure: true },
+interface ProviderPresetMeta {
+  key: MailboxPresetKey;
+  label: string;
+  host: string;
+  port: number;
+  secure: boolean;
+  appPasswordUrl: string | null;
+  appPasswordLinkLabel: string;
+  steps: string[];
+}
+
+const PRESETS: ProviderPresetMeta[] = [
+  {
+    key: 'gmail',
+    label: 'Gmail',
+    host: 'imap.gmail.com',
+    port: 993,
+    secure: true,
+    appPasswordUrl: 'https://myaccount.google.com/apppasswords',
+    appPasswordLinkLabel: 'Abrir Contraseñas de aplicación de Google',
+    steps: [
+      'Asegúrate de tener activada la verificación en 2 pasos en tu cuenta de Google.',
+      'Entra en el enlace de Google, pon un nombre (ej. EspadaWorks Brain) y pulsa Crear.',
+      'Copia las 16 letras y pégalas aquí SIN espacios (nunca uses tu contraseña normal).',
+    ],
+  },
+  {
+    key: 'outlook',
+    label: 'Outlook / M365',
+    host: 'outlook.office365.com',
+    port: 993,
+    secure: true,
+    appPasswordUrl: 'https://account.live.com/proofs/manage/additional',
+    appPasswordLinkLabel: 'Abrir Seguridad de Microsoft (App password)',
+    steps: [
+      'Activa la verificación en dos pasos en tu cuenta Microsoft.',
+      'En "Contraseñas de aplicación", pulsa "Crear una nueva contraseña de aplicación".',
+      'Pega la clave generada aquí (en Microsoft 365 corporativo, verifica que IMAP esté habilitado).',
+    ],
+  },
+  {
+    key: 'icloud',
+    label: 'iCloud',
+    host: 'imap.mail.me.com',
+    port: 993,
+    secure: true,
+    appPasswordUrl: 'https://account.apple.com/account/manage',
+    appPasswordLinkLabel: 'Abrir Apple Account (Contraseñas específicas)',
+    steps: [
+      'Inicia sesión en Apple Account → Inicio de sesión y seguridad → Contraseñas específicas de la app.',
+      'Pulsa "Generar una contraseña específica de la app" y ponle nombre (ej. EspadaWorks Brain).',
+      'Pega aquí la contraseña generada y usa tu email completo de iCloud como usuario.',
+    ],
+  },
+  {
+    key: 'zoho',
+    label: 'Zoho',
+    host: 'imap.zoho.eu',
+    port: 993,
+    secure: true,
+    appPasswordUrl: 'https://accounts.zoho.eu/home#security/security_pwd',
+    appPasswordLinkLabel: 'Abrir Zoho Security (App Passwords)',
+    steps: [
+      'Activa acceso IMAP en Zoho Mail → Configuración → Correo → IMAP.',
+      'Entra en Zoho Accounts → Seguridad → Contraseñas específicas de aplicación y genera una nueva.',
+      'Si tu cuenta es de Zoho US (.com), cambia el servidor a imap.zoho.com.',
+    ],
+  },
+  {
+    key: 'custom',
+    label: 'IMAP propio',
+    host: '',
+    port: 993,
+    secure: true,
+    appPasswordUrl: null,
+    appPasswordLinkLabel: '',
+    steps: [
+      'Consulta en el panel de tu proveedor de correo/hosting el servidor IMAP (ej. mail.tudominio.com) y puerto TLS (normalmente 993).',
+      'Usa una contraseña de aplicación o dedicada para IMAP siempre que tu proveedor la soporte.',
+    ],
+  },
 ];
 
 interface RadarMailboxFormProps {
@@ -50,6 +125,8 @@ export function RadarMailboxForm({
   const [showHelp, setShowHelp] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const activePreset = PRESETS.find((p) => p.key === preset) ?? PRESETS[0]!;
 
   function handleSelectPreset(key: MailboxPresetKey) {
     setPreset(key);
@@ -168,11 +245,24 @@ export function RadarMailboxForm({
 
       {showHelp && (
         <div className="rounded-lg border border-border bg-surface-muted/60 p-3 text-xs leading-relaxed text-fg-muted">
-          <p className="font-medium text-fg">Guía rápida (Gmail / Google Workspace):</p>
-          <ol className="mt-1 list-decimal space-y-1 pl-4">
-            <li>Activa la verificación en 2 pasos en tu cuenta de Google.</li>
-            <li>Entra en <code>myaccount.google.com/apppasswords</code>, ponle nombre (ej. <em>EspadaWorks Brain</em>) y copia la clave de 16 letras.</li>
-            <li>Pégala aquí en el campo contraseña (nunca uses tu contraseña principal de Google).</li>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-medium text-fg">Guía rápida ({activePreset.label}):</p>
+            {activePreset.appPasswordUrl && (
+              <a
+                href={activePreset.appPasswordUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-accent underline underline-offset-2 hover:opacity-80"
+              >
+                {activePreset.appPasswordLinkLabel}
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
+          <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+            {activePreset.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
           </ol>
         </div>
       )}
@@ -237,21 +327,35 @@ export function RadarMailboxForm({
           </label>
         </div>
 
-        <label className="space-y-1 text-xs">
-          <span className="inline-flex items-center gap-1 font-medium text-fg-muted">
-            <Lock className="h-3 w-3" />
-            Contraseña de aplicación {editing ? '(opcional: vacía para conservar)' : ''}
-          </span>
+        <div className="space-y-1 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-medium text-fg-muted">
+            <label htmlFor="mailbox-app-password" className="inline-flex items-center gap-1">
+              <Lock className="h-3 w-3" />
+              Contraseña de aplicación {editing ? '(opcional: vacía para conservar)' : ''}
+            </label>
+            {activePreset.appPasswordUrl && (
+              <a
+                href={activePreset.appPasswordUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-accent underline underline-offset-2 hover:opacity-80"
+              >
+                Sacar clave ({activePreset.label})
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            )}
+          </div>
           <input
+            id="mailbox-app-password"
             type="password"
             autoComplete="new-password"
             required={!editing}
-            placeholder={editing ? '••••••••••••••••' : 'xxxx xxxx xxxx xxxx'}
+            placeholder={editing ? '••••••••••••••••' : 'Sin espacios (ej. abcdxxxx...)'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm text-fg"
           />
-        </label>
+        </div>
 
         <label className="space-y-1 text-xs">
           <span className="font-medium text-fg-muted">Máx. correos por resumen (1-50)</span>
