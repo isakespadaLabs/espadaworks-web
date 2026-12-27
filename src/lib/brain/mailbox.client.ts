@@ -66,6 +66,7 @@ export const mailboxDigestItemSchema = z.object({
   titleEs: z.string().nullish(),
   summaryEs: z.string(),
   suggestedActionEs: z.string().nullish(),
+  importanceScore: z.number().nullish(),
   backlogWorthy: z.boolean().nullish(),
   backlogKind: z.enum(['improve_asset', 'security_hardening', 'new_product_idea', 'research']).nullish(),
 });
@@ -154,6 +155,7 @@ export const mailboxApi = {
     suggested_action_es?: string | null;
     category: 'action_required' | 'informative' | 'noise';
     kind?: 'improve_asset' | 'security_hardening' | 'new_product_idea' | 'research';
+    priority_score?: number;
   }): Promise<{ alreadyExisted: boolean; item: { id: string; title: string; priority_score: number } }> =>
     brainRequest(
       '/api/v1/mailboxes/to-backlog',

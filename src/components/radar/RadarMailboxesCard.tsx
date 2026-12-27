@@ -30,6 +30,10 @@ import {
 } from '@/lib/brain/mailbox.client';
 import { RadarMailboxForm } from './RadarMailboxForm';
 
+function importanceBadgeTone(score: number): 'danger' | 'warning' | 'info' | 'neutral' {
+  return score >= 85 ? 'danger' : score >= 65 ? 'warning' : score >= 35 ? 'info' : 'neutral';
+}
+
 interface RadarMailboxesCardProps {
   onCountChange?: (count: number) => void;
 }
@@ -161,6 +165,10 @@ export function RadarMailboxesCard({ onCountChange }: RadarMailboxesCardProps) {
         suggested_action_es: item.suggestedActionEs ?? null,
         category: item.category,
         kind: item.backlogKind ?? undefined,
+        priority_score:
+          typeof item.importanceScore === 'number'
+            ? Math.max(10, Math.min(100, Math.round(item.importanceScore)))
+            : undefined,
       });
       setBacklogSentKeys((prev) => ({ ...prev, [key]: true }));
       setFeedback(
@@ -385,6 +393,11 @@ export function RadarMailboxesCard({ onCountChange }: RadarMailboxesCardProps) {
                               ? '🟡'
                               : '⚪'}
                         </span>
+                        {typeof item.importanceScore === 'number' && (
+                          <StatusBadge tone={importanceBadgeTone(item.importanceScore)}>
+                            {Math.round(item.importanceScore)}/100
+                          </StatusBadge>
+                        )}
                         <span className="font-semibold text-fg">{displayTitle}</span>
                         <span className="text-fg-muted">— {item.from}</span>
                         <StatusBadge>{item.mailboxLabel}</StatusBadge>
