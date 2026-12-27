@@ -7,6 +7,8 @@
 'use client';
 
 import {
+  BookmarkPlus,
+  Check,
   Edit3,
   Mail,
   Pause,
@@ -41,6 +43,8 @@ export function RadarMailboxesCard({ onCountChange }: RadarMailboxesCardProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [runningDigest, setRunningDigest] = useState(false);
   const [digest, setDigest] = useState<MailboxDigestReport | null>(null);
+  const [backlogBusyKey, setBacklogBusyKey] = useState<string | null>(null);
+  const [backlogSentKeys, setBacklogSentKeys] = useState<Record<string, boolean>>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -129,6 +133,7 @@ export function RadarMailboxesCard({ onCountChange }: RadarMailboxesCardProps) {
     try {
       const res = await mailboxApi.runDigest({ hours_back: 24, send_telegram: sendTelegram });
       setDigest(res);
+      setBacklogSentKeys({});
       setFeedback(
         res.telegramSent
           ? `Resumen generado (${res.totalUnread} sin leer) y enviado a Telegram con botones para marcar como leído.`
@@ -139,6 +144,34 @@ export function RadarMailboxesCard({ onCountChange }: RadarMailboxesCardProps) {
       setError(err instanceof Error ? err.message : 'Error revisando los buzones');
     } finally {
       setRunningDigest(false);
+    }
+  }
+
+  async function handleSendEmailToBacklog(item: MailboxDigestReport['items'][number]) {
+    const key = `${item.mailboxId}-${item.uid}`;
+    setBacklogBusyKey(key);
+    setError(null);
+    setFeedback(null);
+    try {
+      const res = await mailboxApi.sendToBacklog({
+        title: (item.titleEs || item.subject).trim().slice(0, 180),
+        mailbox_label: item.mailboxLabel,
+        from: item.from,
+        plain_summary_es: item.summaryEs,
+        suggested_action_es: item.suggestedActionEs ?? null,
+        category: item.category,
+        kind: item.backlogKind ?? undefined,
+      });
+      setBacklogSentKeys((prev) => ({ ...prev, [key]: true }));
+      setFeedback(
+        res.alreadyExisted
+          ? `ℹ️ "${res.item.title}" ya estaba en tu Backlog (P${res.item.priority_score}).`
+          : `📌 "${res.item.title}" añadido al Backlog (P${res.item.priority_score}).`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo enviar al Backlog');
+    } finally {
+      setBacklogBusyKey(null);
     }
   }
 
@@ -330,23 +363,68 @@ export function RadarMailboxesCard({ onCountChange }: RadarMailboxesCardProps) {
 
           {digest.items.length > 0 && (
             <div className="divide-y divide-border rounded-lg border border-border">
-              {digest.items.map((item) => (
-                <div key={`${item.mailboxId}-${item.uid}`} className="px-3 py-2 text-xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span>
-                      {item.category === 'action_required'
-                        ? '🔴'
-                        : item.category === 'informative'
-                          ? '🟡'
-                          : '⚪'}
-                    </span>
-                    <span className="font-medium text-fg">{item.subject}</span>
-                    <span className="text-fg-muted">— {item.from}</span>
-                    <StatusBadge>{item.mailboxLabel}</StatusBadge>
+              {digest.items.map((item) => {
+                const key = `${item.mailboxId}-${item.uid}`;
+                const displayTitle = item.titleEs || item.subject;
+                const showRawSubject =
+                  !item.isSensitiveAuth &&
+                  item.titleEs &&
+                  item.titleEs.trim().toLowerCase() !== item.subject.trim().toLowerCase();
+                const inBacklog = Boolean(backlogSentKeys[key]);
+                return (
+                  <div
+                    key={key}
+                    className="flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span>
+                          {item.category === 'action_required'
+                            ? '🔴'
+                            : item.category === 'informative'
+                              ? '🟡'
+                              : '⚪'}
+                        </span>
+                        <span className="font-semibold text-fg">{displayTitle}</span>
+                        <span className="text-fg-muted">— {item.from}</span>
+                        <StatusBadge>{item.mailboxLabel}</StatusBadge>
+                      </div>
+                      {showRawSubject && (
+                        <div className="truncate font-mono text-[11px] text-fg-muted">
+                          Asunto original: {item.subject}
+                        </div>
+                      )}
+                      <p className="text-fg">{item.summaryEs}</p>
+                      {item.suggestedActionEs && (
+                        <p className="font-medium text-amber-700 dark:text-amber-300">
+                          👉 {item.suggestedActionEs}
+                        </p>
+                      )}
+                    </div>
+
+                    {!item.isSensitiveAuth && (
+                      <ActionButton
+                        variant="secondary"
+                        disabled={inBacklog}
+                        loading={backlogBusyKey === key}
+                        onClick={() => void handleSendEmailToBacklog(item)}
+                      >
+                        {inBacklog ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-500" />
+                            En Backlog
+                          </>
+                        ) : (
+                          <>
+                            <BookmarkPlus className="h-3.5 w-3.5" />
+                            Al Backlog
+                          </>
+                        )}
+                      </ActionButton>
+                    )}
                   </div>
-                  <p className="mt-0.5 text-fg-muted">{item.summaryEs}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </SurfaceCard>

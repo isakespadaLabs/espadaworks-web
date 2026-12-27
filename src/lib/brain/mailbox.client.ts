@@ -63,7 +63,11 @@ export const mailboxDigestItemSchema = z.object({
   snippet: z.string(),
   isSensitiveAuth: z.boolean(),
   category: z.enum(['action_required', 'informative', 'noise']),
+  titleEs: z.string().nullish(),
   summaryEs: z.string(),
+  suggestedActionEs: z.string().nullish(),
+  backlogWorthy: z.boolean().nullish(),
+  backlogKind: z.enum(['improve_asset', 'security_hardening', 'new_product_idea', 'research']).nullish(),
 });
 
 export const mailboxDigestReportSchema = z.object({
@@ -141,4 +145,25 @@ export const mailboxApi = {
       method: 'POST',
       body: JSON.stringify(payload ?? {}),
     }),
+
+  sendToBacklog: (payload: {
+    title: string;
+    mailbox_label: string;
+    from: string;
+    plain_summary_es: string;
+    suggested_action_es?: string | null;
+    category: 'action_required' | 'informative' | 'noise';
+    kind?: 'improve_asset' | 'security_hardening' | 'new_product_idea' | 'research';
+  }): Promise<{ alreadyExisted: boolean; item: { id: string; title: string; priority_score: number } }> =>
+    brainRequest(
+      '/api/v1/mailboxes/to-backlog',
+      z.object({
+        alreadyExisted: z.boolean(),
+        item: z.object({ id: z.string(), title: z.string(), priority_score: z.number() }),
+      }),
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+    ),
 };
