@@ -17,10 +17,12 @@ import {
   type ProcessTierConfig,
   type WorkingMemorySection,
 } from '@/lib/brain/living-brain.client';
+import { skillsApi, type BrainSkill } from '@/lib/brain/skills.client';
 import { ApprovalsTab } from './ApprovalsTab';
 import { BackupRestoreModal } from './BackupRestoreModal';
 import { EpisodicMemoryTab } from './EpisodicMemoryTab';
 import { ProcessTiersTab, type EditableBrainTier } from './ProcessTiersTab';
+import { SkillsTab } from './SkillsTab';
 import { WorkingMemoryTab } from './WorkingMemoryTab';
 
 interface LivingBrainPanelProps {
@@ -34,12 +36,14 @@ export function LivingBrainPanel({
   refreshSignal,
   onActionExecuted,
 }: LivingBrainPanelProps) {
-  const [tab, setTab] = useState<'approvals' | 'memory' | 'episodic' | 'tiers'>('approvals');
+  const [tab, setTab] = useState<'approvals' | 'memory' | 'episodic' | 'skills' | 'tiers'>('approvals');
   const [approvalFilter, setApprovalFilter] = useState<'pending' | 'all'>('pending');
   const [actions, setActions] = useState<PendingAction[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
   const [sections, setSections] = useState<WorkingMemorySection[]>([]);
   const [episodic, setEpisodic] = useState<EpisodicMemoryItem[]>([]);
+  const [skills, setSkills] = useState<BrainSkill[]>([]);
+  const [skillsLoadError, setSkillsLoadError] = useState<string | null>(null);
   const [tiers, setTiers] = useState<ProcessTierConfig[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [dirtyKeys, setDirtyKeys] = useState<Set<string>>(new Set());
@@ -55,7 +59,7 @@ export function LivingBrainPanel({
 
   const loadAll = useCallback(async () => {
     try {
-      const [p, pendingOnly, w, e, t] = await Promise.all([
+      const [p, pendingOnly, w, e, t, sk] = await Promise.all([
         livingBrainApi.listPendingActions(approvalFilter),
         approvalFilter === 'pending'
           ? Promise.resolve<PendingAction[] | null>(null)
@@ -63,6 +67,13 @@ export function LivingBrainPanel({
         livingBrainApi.listWorkingMemory(),
         livingBrainApi.listEpisodicMemory(),
         livingBrainApi.listProcessTiers().catch(() => [] as ProcessTierConfig[]),
+        skillsApi
+          .list()
+          .then((list) => ({ list, err: null as string | null }))
+          .catch((err: unknown) => ({
+            list: [] as BrainSkill[],
+            err: err instanceof Error ? err.message : 'No se pudieron cargar las skills',
+          })),
       ]);
       setLoadError(null);
       setActions(p);
@@ -70,6 +81,8 @@ export function LivingBrainPanel({
       setSections(w);
       setEpisodic(e);
       setTiers(t);
+      setSkills(sk.list);
+      setSkillsLoadError(sk.err);
       setDrafts((prev) => {
         const next = { ...prev };
         for (const sec of w) {
@@ -259,6 +272,7 @@ export function LivingBrainPanel({
               ['approvals', `Aprobaciones (${pendingCount})`],
               ['memory', `Working Memory (${sections.length})`],
               ['episodic', `Memoria Episódica (${episodic.length})`],
+              ['skills', `Skills (${skills.length})`],
               ['tiers', `Tiers IA (${tiers.length})`],
             ] as const
           ).map(([key, label]) => (
@@ -356,6 +370,18 @@ export function LivingBrainPanel({
           canReflect={Boolean(activeConversationId)}
           onReflectNow={() => void handleReflectNow()}
           onDelete={(id) => void handleDeleteEpisodic(id)}
+        />
+      )}
+      {tab === 'skills' && (
+        <SkillsTab
+          skills={skills}
+          loadError={skillsLoadError}
+          onChanged={async (msg) => {
+            setError(null);
+            setNotice(msg);
+            await loadAll();
+          }}
+          onError={(msg) => setError(msg)}
         />
       )}
       {tab === 'tiers' && (

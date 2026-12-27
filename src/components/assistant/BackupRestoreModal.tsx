@@ -69,8 +69,9 @@ export function BackupRestoreModal({ open, onClose, onRestored }: BackupRestoreM
         reembedEpisodic: true,
       });
       const totalRows = Object.values(res.restored).reduce((acc, n) => acc + n, 0);
+      const tableCount = Object.keys(res.restored).length;
       onRestored(
-        `Backup restaurado (${totalRows} filas en 10 tablas · ${res.reembeddedEpisodic} recuerdos re-vectorizados a 0 €).`,
+        `Backup restaurado (${totalRows} filas en ${tableCount} tablas · ${res.reembeddedEpisodic} recuerdos re-vectorizados a 0 €).`,
       );
       setFileName(null);
       setParsedSnapshot(null);
