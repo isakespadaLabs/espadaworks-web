@@ -19,12 +19,14 @@ import type {
 } from '@/lib/brain/brain.schemas';
 import { RadarBriefingCard } from './RadarBriefingCard';
 import { RadarItemCard } from './RadarItemCard';
+import { RadarMailboxesCard } from './RadarMailboxesCard';
 import { RadarSourcesCard } from './RadarSourcesCard';
 
 type RadarFilter = 'signal' | 'critical' | 'high' | 'medium' | 'all';
 
 export function RadarPage() {
-  const [tab, setTab] = useState<'feed' | 'sources'>('feed');
+  const [tab, setTab] = useState<'feed' | 'sources' | 'mailboxes'>('feed');
+  const [mailboxCount, setMailboxCount] = useState<number | null>(null);
   const [filter, setFilter] = useState<RadarFilter>('signal');
 
   const [items, setItems] = useState<RadarItem[]>([]);
@@ -251,6 +253,17 @@ export function RadarPage() {
         >
           Fuentes y Newsletter ({sources.length})
         </button>
+        <button
+          type="button"
+          onClick={() => setTab('mailboxes')}
+          className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+            tab === 'mailboxes'
+              ? 'bg-accent text-accent-fg'
+              : 'text-fg-muted hover:bg-surface-muted hover:text-fg'
+          }`}
+        >
+          Buzones de Correo{mailboxCount !== null ? ` (${mailboxCount})` : ''}
+        </button>
       </div>
 
       {error && (
@@ -266,6 +279,8 @@ export function RadarPage() {
 
       {tab === 'sources' ? (
         <RadarSourcesCard sources={sources} onChanged={loadAll} />
+      ) : tab === 'mailboxes' ? (
+        <RadarMailboxesCard onCountChange={setMailboxCount} />
       ) : (
         <div className="space-y-6">
           <RadarBriefingCard
