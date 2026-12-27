@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.5 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + **Prospección Instagram Híbrida Vía A/B** + Golden Evals Jaccard + Backup/Restore 3-2-1 + Reanálisis in-place)
+> **Versión:** 2.6 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + **Buzones IMAP Multi-Cuenta `0–100` + Backlog** + Prospección Instagram Híbrida + Golden Evals Jaccard + Backup/Restore 3-2-1)
 
 ---
 
@@ -74,6 +74,7 @@ labs-web/
     │       ├── assistant.client.ts      # Mensajes con Reply, canal activo y selectMessageOption
     │       ├── evals.client.ts          # Capa 6: Runner de Golden Evals (casos, modelos, ejecuciones y edición/archivado)
     │       ├── living-brain.client.ts   # Capa 6: Working/Episodic Memory, Pending Actions, Tiers, Reflect y Backup/Restore JSON
+    │       ├── mailbox.client.ts        # Buzones IMAP multi-cuenta (CRUD, test conexión, resumen privado 0–100 y 1 clic al Backlog)
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
@@ -109,10 +110,12 @@ labs-web/
     │   │   ├── AnalysisCorrectionForm.tsx
     │   │   ├── AnalysisCriticCard.tsx
     │   │   └── AnalysisDetailPage.tsx
-    │   ├── radar/                # Capa 3 + 6: Radar Autónomo 24/7 + Fuentes + Briefings + Reanalizar por tarjeta
+    │   ├── radar/                # Capa 3 + 6: Radar Autónomo 24/7 + Fuentes + Briefings + Buzones IMAP Multi-Cuenta (0–100 + Backlog)
     │   │   ├── RadarBadges.tsx
     │   │   ├── RadarBriefingCard.tsx
     │   │   ├── RadarItemCard.tsx
+    │   │   ├── RadarMailboxForm.tsx
+    │   │   ├── RadarMailboxesCard.tsx
     │   │   ├── RadarSourcesCard.tsx
     │   │   └── RadarPage.tsx
     │   ├── backlog/              # Capa 3.5: Bandeja de Decisiones + Comandas Venom

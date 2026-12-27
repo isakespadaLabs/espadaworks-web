@@ -58,6 +58,8 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/radar/RadarBadges.tsx` (`@tag:ui:component`) — Insignias de relevancia (`RadarRelevanceBadge`) y acción recomendada (`RadarActionBadge`).
    - `src/components/radar/RadarBriefingCard.tsx` (`@tag:ui:card`) — Tarjeta del briefing diario con selector de historial y disparo manual.
    - `src/components/radar/RadarItemCard.tsx` (`@tag:ui:card`) — Tarjeta individual de señal del Radar con acciones `Fuente`, `Profundizar / Ver análisis profundo`, **`Reanalizar` en vivo**, `A Backlog` y `Descartar`.
+   - `src/components/radar/RadarMailboxesCard.tsx` (`@tag:ui:panel`) — Pestaña autoservicio de Buzones IMAP Multi-Cuenta en `/brain/radar` (prueba de conexión, toggle activo/briefing `08:30`, vista previa del resumen privado traducido a español llano con insignia de importancia `0–100` y botón 1 clic `Al Backlog`).
+   - `src/components/radar/RadarMailboxForm.tsx` (`@tag:ui:form`) — Formulario de alta/edición de buzón IMAP con presets (Gmail, Outlook/M365, iCloud, Zoho, IMAP propio) y enlace directo a la página oficial de Contraseña de Aplicación de cada proveedor.
    - `src/components/radar/RadarSourcesCard.tsx` (`@tag:ui:card`) — Gestión CRUD de fuentes RSS/GitHub y simulador de newsletters.
    - `src/components/backlog/BacklogBadges.tsx` (`@tag:ui:component`) — Insignias de estado y categoría del Backlog de Decisiones.
    - `src/components/backlog/BacklogCreateModal.tsx` (`@tag:ui:modal`) — Modal de creación manual de propuesta en Backlog.
