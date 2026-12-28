@@ -118,7 +118,7 @@ export function SkillEditorForm({ editing, onCancel, onSaved }: SkillEditorFormP
             {editing ? `Editar skill · ${editing.slug}` : 'Nueva skill declarativa'}
           </h3>
           <p className="text-[11px] text-fg-muted">
-            Solo procedimientos en Markdown (cuándo aplicarla y pasos). Jamás incluyas contraseñas ni API keys.
+            Solo procedimientos en Markdown (cuándo aplicarla y pasos). Jamás incluyas contraseñas ni API keys: usa <code>{'{{NOMBRE_VARIABLE}}'}</code> para referenciar variables.
           </p>
         </div>
         <button
