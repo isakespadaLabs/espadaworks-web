@@ -42,7 +42,7 @@ export function BacklogPage() {
     try {
       const [fetchedItems, fetchedAssets] = await Promise.all([
         brainApi.listBacklogItems({ limit: 150 }),
-        brainApi.listAssets(),
+        brainApi.listAssets().catch(() => []),
       ]);
       setItems(fetchedItems);
       setAssets(fetchedAssets);
@@ -93,8 +93,8 @@ export function BacklogPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Backlog de Decisiones</h1>
           <p className="mt-1 text-sm text-fg-muted">
-            Convierte señales del Radar y análisis del Inbox en decisiones priorizadas y comandas
-            técnicas listas para Venom.
+            Centraliza reportes de usuarios de tu app, correo IMAP, señales y decisiones priorizadas
+            listas para ejecutar.
           </p>
         </div>
 
@@ -142,18 +142,20 @@ export function BacklogPage() {
             <option value="negocio">💼 Negocio</option>
             <option value="tech">⚙️ Técnico / Venom / Radar</option>
           </select>
-          <select
-            value={assetFilter}
-            onChange={(e) => setAssetFilter(e.target.value)}
-            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs"
-          >
-            <option value="">Todos los activos</option>
-            {assets.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+          {assets.length > 0 && (
+            <select
+              value={assetFilter}
+              onChange={(e) => setAssetFilter(e.target.value)}
+              className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs"
+            >
+              <option value="">Todos los activos</option>
+              {assets.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       </div>
 
@@ -170,10 +172,9 @@ export function BacklogPage() {
 
       {visibleItems.length === 0 ? (
         <SurfaceCard className="py-10 text-center text-sm text-fg-muted">
-          No hay propuestas en esta pestaña todavía. Pasa cualquier hallazgo desde{' '}
-          <strong className="text-fg">Radar 24/7</strong> o{' '}
-          <strong className="text-fg">Inbox URLs</strong>, o crea una con{' '}
-          <strong className="text-fg">Nueva tarea</strong>.
+          No hay propuestas en esta pestaña todavía. Crea una con{' '}
+          <strong className="text-fg">Nueva tarea</strong> o espera nuevos reportes de tu app o
+          correos enviados al backlog.
         </SurfaceCard>
       ) : (
         <div className="space-y-3">

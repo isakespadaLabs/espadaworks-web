@@ -11,5 +11,21 @@ export default async function BrainLayout({ children }: { children: ReactNode })
     redirect('/login?error=forbidden');
   }
 
-  return <BrainShell ownerEmail={owner.email}>{children}</BrainShell>;
+  const rawEdition = (process.env.BRAIN_EDITION ?? process.env.NEXT_PUBLIC_BRAIN_EDITION ?? 'founder')
+    .trim()
+    .toLowerCase();
+  const initialEdition = rawEdition === 'client' ? 'client' : 'founder';
+  const initialBrandName =
+    (process.env.BRAIN_BRAND_NAME ?? process.env.NEXT_PUBLIC_BRAIN_BRAND_NAME ?? 'EspadaWorks').trim() ||
+    'EspadaWorks';
+
+  return (
+    <BrainShell
+      ownerEmail={owner.email}
+      initialEdition={initialEdition}
+      initialBrandName={initialBrandName}
+    >
+      {children}
+    </BrainShell>
+  );
 }

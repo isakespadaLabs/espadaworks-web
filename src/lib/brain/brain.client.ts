@@ -13,6 +13,7 @@ import {
   radarBriefingSchema,
   radarItemSchema,
   radarSourceSchema,
+  systemCapabilitiesSchema,
   urlAnalysisSchema,
   type Asset,
   type AssetGitSyncResult,
@@ -29,12 +30,16 @@ import {
   type RadarItem,
   type RadarRelevance,
   type RadarSource,
+  type SystemCapabilities,
   type UrlAnalysis,
   type UrlVerdictCode,
 } from './brain.schemas';
 import { portalBrainClient } from './portal.client';
 
 export const brainApi = {
+  getSystemCapabilities: (): Promise<SystemCapabilities> =>
+    brainRequest('/api/v1/system/capabilities', systemCapabilitiesSchema),
+
   getDeepHealth: (): Promise<DeepHealth> =>
     brainRequest('/api/v1/health/deep', deepHealthSchema),
 

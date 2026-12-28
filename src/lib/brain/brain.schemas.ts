@@ -1,9 +1,22 @@
 import { z } from 'zod';
 
+export const systemCapabilitiesSchema = z.object({
+  edition: z.enum(['founder', 'client']),
+  ownerName: z.string(),
+  brandName: z.string(),
+  enabledModules: z.array(z.string()),
+  agencyPackEnabled: z.boolean(),
+  venomMonitorUrl: z.string().nullable(),
+});
+
 export const deepHealthSchema = z.object({
   status: z.enum(['ok', 'degraded']),
   service: z.string(),
   mode: z.string(),
+  edition: z.enum(['founder', 'client']).optional(),
+  brandName: z.string().optional(),
+  enabledModules: z.array(z.string()).optional(),
+  venomMonitorUrl: z.string().nullable().optional(),
   timestamp: z.string(),
   database: z.object({
     connected: z.boolean(),
@@ -17,6 +30,17 @@ export const deepHealthSchema = z.object({
     processedCount: z.number(),
     failedCount: z.number(),
   }),
+  integrations: z
+    .object({
+      telegramConfigured: z.boolean().optional(),
+      coolifyConfigured: z.boolean().optional(),
+      mailboxEncryptionConfigured: z.boolean().optional(),
+      mcpEncryptionConfigured: z.boolean().optional(),
+      mcpServerEnabled: z.boolean().optional(),
+      feedbackWebhookConfigured: z.boolean().optional(),
+      venomMonitorConfigured: z.boolean().optional(),
+    })
+    .optional(),
   llm: z.object({
     maxMonthlyBudgetUsd: z.number(),
     monthlySpendUsd: z.number(),
@@ -132,6 +156,7 @@ export const brainJobSchema = z.object({
   created_at: z.string(),
 });
 
+export type SystemCapabilities = z.infer<typeof systemCapabilitiesSchema>;
 export type DeepHealth = z.infer<typeof deepHealthSchema>;
 export type RepoRef = z.infer<typeof repoRefSchema>;
 export type AssetGitSyncResult = z.infer<typeof assetGitSyncResultSchema>;

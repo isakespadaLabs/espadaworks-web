@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { Activity, Cpu, Database, Download, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Activity, Cpu, Database, Download, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
@@ -52,7 +52,11 @@ export function BrainDashboardPage() {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `espadaworks-memory-backup-${dateStr}.json`;
+      const brandSlug = (health?.brandName || 'espadaworks')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'brain';
+      anchor.download = `${brandSlug}-memory-backup-${dateStr}.json`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
@@ -67,17 +71,51 @@ export function BrainDashboardPage() {
     }
   }
 
+  const enabledSet = new Set(health?.enabledModules ?? ['assets', 'jobs']);
+  const isClientEdition = health?.edition === 'client';
+  const safeVenomUrl = (() => {
+    const raw = (health?.venomMonitorUrl ?? '').trim();
+    if (!raw) return null;
+    try {
+      const parsed = new URL(raw);
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : null;
+    } catch {
+      return null;
+    }
+  })();
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard del Motor</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">Dashboard del Motor</h1>
+            {health?.edition && (
+              <StatusBadge tone={isClientEdition ? 'info' : 'neutral'}>
+                {isClientEdition
+                  ? `Client · ${health.brandName || 'Brain'}`
+                  : `Founder · ${health.brandName || 'EspadaWorks'}`}
+              </StatusBadge>
+            )}
+          </div>
           <p className="mt-1 text-sm text-fg-muted">
             Estado en vivo de <code className="font-mono">labs-brain</code>, cola de trabajos y
             control de costes <code className="font-mono">Free-First</code>.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {safeVenomUrl && (
+            <a
+              href={safeVenomUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-fg transition hover:opacity-90"
+            >
+              <Cpu className="h-4 w-4" />
+              Cristal 3D Venom
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
           <ActionButton
             variant="secondary"
             loading={backingUp}
@@ -186,33 +224,65 @@ export function BrainDashboardPage() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <SurfaceCard>
-          <h2 className="text-base font-semibold">Activos y Memoria Viva</h2>
-          <p className="mt-1 text-sm text-fg-muted">
-            Gestiona tu portfolio editable, bloques Core/Archival con etiqueta de sensibilidad y
-            lecciones de auto-corrección.
-          </p>
-          <Link
-            href="/brain/assets"
-            className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
-          >
-            Abrir gestor de activos →
-          </Link>
-        </SurfaceCard>
+        {enabledSet.has('assets') ? (
+          <SurfaceCard>
+            <h2 className="text-base font-semibold">Activos y Memoria Viva</h2>
+            <p className="mt-1 text-sm text-fg-muted">
+              Gestiona tu portfolio editable, bloques Core/Archival con etiqueta de sensibilidad y
+              lecciones de auto-corrección.
+            </p>
+            <Link
+              href="/brain/assets"
+              className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+            >
+              Abrir gestor de activos →
+            </Link>
+          </SurfaceCard>
+        ) : (
+          <SurfaceCard>
+            <h2 className="text-base font-semibold">Backlog Unificado</h2>
+            <p className="mt-1 text-sm text-fg-muted">
+              Revisa bugs e ideas reportados por usuarios de tu app junto a tus tareas de negocio y
+              prioriza qué entra a Venom.
+            </p>
+            <Link
+              href="/brain/backlog"
+              className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+            >
+              Abrir Backlog →
+            </Link>
+          </SurfaceCard>
+        )}
 
-        <SurfaceCard>
-          <h2 className="text-base font-semibold">Cola de Trabajos y Prueba E2E</h2>
-          <p className="mt-1 text-sm text-fg-muted">
-            Inspecciona trabajos procesados por el worker y dispara un ping E2E para verificar toda
-            la tubería.
-          </p>
-          <Link
-            href="/brain/jobs"
-            className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
-          >
-            Abrir monitor de jobs →
-          </Link>
-        </SurfaceCard>
+        {enabledSet.has('jobs') ? (
+          <SurfaceCard>
+            <h2 className="text-base font-semibold">Cola de Trabajos y Prueba E2E</h2>
+            <p className="mt-1 text-sm text-fg-muted">
+              Inspecciona trabajos procesados por el worker y dispara un ping E2E para verificar toda
+              la tubería.
+            </p>
+            <Link
+              href="/brain/jobs"
+              className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+            >
+              Abrir monitor de jobs →
+            </Link>
+          </SurfaceCard>
+        ) : (
+          <SurfaceCard>
+            <h2 className="text-base font-semibold">Buzones de Correo IMAP</h2>
+            <p className="mt-1 text-sm text-fg-muted">
+              Gestiona tus cuentas de correo en modo solo-lectura (peek) para el briefing de las
+              08:30 y envíos directos al backlog.
+            </p>
+            <Link
+              href="/brain/mailboxes"
+              className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+            >
+              Gestionar buzones →
+            </Link>
+          </SurfaceCard>
+        )}
       </div>
     </div>
   );

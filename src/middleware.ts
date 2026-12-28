@@ -39,16 +39,41 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  if ((path.startsWith('/brain') || path.startsWith('/portal')) && !user) {
+  const isClientEdition =
+    (process.env.BRAIN_EDITION ?? process.env.NEXT_PUBLIC_BRAIN_EDITION ?? 'founder')
+      .trim()
+      .toLowerCase() === 'client';
+  const clientBlockedPrefixes = [
+    '/portal',
+    '/preview',
+    '/brain/assets',
+    '/brain/inbox',
+    '/brain/radar',
+    '/brain/clients',
+    '/brain/presales',
+    '/brain/jobs',
+  ];
+  const isClientBlockedPath =
+    isClientEdition &&
+    clientBlockedPrefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+
+  if ((path.startsWith('/brain') || path.startsWith('/portal') || isClientBlockedPath) && !user) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = '/login';
-    loginUrl.searchParams.set('next', path);
+    loginUrl.searchParams.set('next', isClientBlockedPath ? '/brain' : path);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (isClientBlockedPath && user) {
+    const brainUrl = request.nextUrl.clone();
+    brainUrl.pathname = '/brain';
+    brainUrl.search = '';
+    return NextResponse.redirect(brainUrl);
   }
 
   return response;
 }
 
 export const config = {
-  matcher: ['/brain/:path*', '/portal/:path*', '/login'],
+  matcher: ['/brain/:path*', '/portal/:path*', '/preview/:path*', '/login'],
 };

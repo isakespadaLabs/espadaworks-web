@@ -15,14 +15,38 @@ import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
-export function LoginPage() {
+interface LoginPageProps {
+  edition?: 'founder' | 'client';
+  brandName?: string;
+}
+
+const CLIENT_ALLOWED_BRAIN_PATHS = ['/brain', '/brain/assistant', '/brain/backlog', '/brain/mailboxes'];
+
+function sanitizeNextPath(raw: string | null, isClientEdition: boolean): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\') || /[\r\n]/.test(trimmed)) {
+    return null;
+  }
+  if (isClientEdition) {
+    const pathname = trimmed.split(/[?#]/)[0] || '';
+    const allowed = CLIENT_ALLOWED_BRAIN_PATHS.some(
+      (base) => pathname === base || (base !== '/brain' && pathname.startsWith(`${base}/`)),
+    );
+    return allowed ? trimmed : '/brain';
+  }
+  return trimmed;
+}
+
+export function LoginPage({ edition = 'founder', brandName = 'EspadaWorks' }: LoginPageProps) {
+  const isClientEdition = edition === 'client';
   const router = useRouter();
   const searchParams = useSearchParams();
-  const explicitNext = searchParams.get('next');
+  const explicitNext = sanitizeNextPath(searchParams.get('next'), isClientEdition);
   const unauthorized = searchParams.get('error') === 'forbidden';
 
   const [mode, setMode] = useState<'login' | 'signup'>(
-    searchParams.get('mode') === 'signup' ? 'signup' : 'login',
+    !isClientEdition && searchParams.get('mode') === 'signup' ? 'signup' : 'login',
   );
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -74,7 +98,7 @@ export function LoginPage() {
         return;
       }
 
-      let destination = explicitNext || '/portal';
+      let destination = explicitNext || (isClientEdition ? '/brain' : '/portal');
       if (authData.user) {
         const { data: profile } = await supabase
           .from('profiles')
@@ -82,6 +106,11 @@ export function LoginPage() {
           .eq('id', authData.user.id)
           .maybeSingle<{ role: string }>();
         const isOwner = profile?.role === 'owner';
+        if (isClientEdition && !isOwner) {
+          await supabase.auth.signOut();
+          setError(`Esta cuenta no tiene permisos de propietario para acceder a ${brandName} Brain.`);
+          return;
+        }
         if (explicitNext) {
           destination = !isOwner && explicitNext.startsWith('/brain') ? '/portal' : explicitNext;
         } else {
@@ -101,9 +130,13 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col bg-bg text-fg">
       <div className="flex items-center justify-between px-6 py-4">
-        <Link href="/" className="text-sm font-semibold">
-          ← EspadaWorks
-        </Link>
+        {isClientEdition ? (
+          <span className="text-sm font-semibold">{brandName} · Brain</span>
+        ) : (
+          <Link href="/" className="text-sm font-semibold">
+            ← {brandName}
+          </Link>
+        )}
         <ThemeToggleButton />
       </div>
 
@@ -115,42 +148,50 @@ export function LoginPage() {
             </span>
             <div>
               <h1 className="text-lg font-semibold">
-                {mode === 'login' ? 'Acceso al Portal' : 'Crear cuenta cliente'}
+                {isClientEdition
+                  ? `Acceso a ${brandName} Brain`
+                  : mode === 'login'
+                    ? 'Acceso al Portal'
+                    : 'Crear cuenta cliente'}
               </h1>
               <p className="text-xs text-fg-muted">
-                {mode === 'login'
-                  ? 'Sigue tus solicitudes y servicios contratados'
-                  : 'Usa el mismo correo de tu solicitud para ver su estado'}
+                {isClientEdition
+                  ? 'Panel privado del Cerebro Vivo'
+                  : mode === 'login'
+                    ? 'Sigue tus solicitudes y servicios contratados'
+                    : 'Usa el mismo correo de tu solicitud para ver su estado'}
               </p>
             </div>
           </div>
 
-          <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-surface-muted p-1 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => {
-                setMode('login');
-                setError(null);
-              }}
-              className={`rounded-md py-1.5 transition ${
-                mode === 'login' ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
-              }`}
-            >
-              Iniciar sesión
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('signup');
-                setError(null);
-              }}
-              className={`rounded-md py-1.5 transition ${
-                mode === 'signup' ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
-              }`}
-            >
-              Crear cuenta
-            </button>
-          </div>
+          {!isClientEdition && (
+            <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-surface-muted p-1 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setError(null);
+                }}
+                className={`rounded-md py-1.5 transition ${
+                  mode === 'login' ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
+                }`}
+              >
+                Iniciar sesión
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('signup');
+                  setError(null);
+                }}
+                className={`rounded-md py-1.5 transition ${
+                  mode === 'signup' ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
+                }`}
+              >
+                Crear cuenta
+              </button>
+            </div>
+          )}
 
           {error && (
             <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-600 dark:text-red-400">
