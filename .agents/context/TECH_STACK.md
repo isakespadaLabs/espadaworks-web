@@ -76,7 +76,7 @@ labs-web/
     │       ├── living-brain.client.ts   # Capa 6: Working/Episodic Memory, Pending Actions, Tiers, Reflect y Backup/Restore JSON
     │       ├── mailbox.client.ts        # Buzones IMAP multi-cuenta (CRUD, test conexión, resumen privado 0–100 y 1 clic al Backlog)
     │       ├── skills.client.ts         # Anillo 2a: Skills Declarativas brain_skills (CRUD + exportar/importar Packs JSON public_safe)
-    │       ├── mcp.client.ts            # Anillo 2b: Cliente MCP Dinámico brain_mcp_servers (CRUD, presets oficiales verificados + sync catálogo tools/list)
+    │       ├── mcp.client.ts            # Anillo 2b: Cliente MCP Dinámico brain_mcp_servers (CRUD, presets oficiales, estado serverExposure /mcp + sync tools/list)
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
@@ -149,6 +149,7 @@ labs-web/
     │   │   ├── BackupRestoreModal.tsx
     │   │   ├── EpisodicMemoryTab.tsx
     │   │   ├── LivingBrainPanel.tsx
+    │   │   ├── McpServerExposureCard.tsx
     │   │   ├── McpServerForm.tsx
     │   │   ├── McpServersTab.tsx
     │   │   ├── ProcessTiersTab.tsx
