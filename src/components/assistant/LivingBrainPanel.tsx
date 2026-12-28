@@ -17,10 +17,12 @@ import {
   type ProcessTierConfig,
   type WorkingMemorySection,
 } from '@/lib/brain/living-brain.client';
+import { mcpApi, type McpServer } from '@/lib/brain/mcp.client';
 import { skillsApi, type BrainSkill } from '@/lib/brain/skills.client';
 import { ApprovalsTab } from './ApprovalsTab';
 import { BackupRestoreModal } from './BackupRestoreModal';
 import { EpisodicMemoryTab } from './EpisodicMemoryTab';
+import { McpServersTab } from './McpServersTab';
 import { ProcessTiersTab, type EditableBrainTier } from './ProcessTiersTab';
 import { SkillsTab } from './SkillsTab';
 import { WorkingMemoryTab } from './WorkingMemoryTab';
@@ -36,7 +38,7 @@ export function LivingBrainPanel({
   refreshSignal,
   onActionExecuted,
 }: LivingBrainPanelProps) {
-  const [tab, setTab] = useState<'approvals' | 'memory' | 'episodic' | 'skills' | 'tiers'>('approvals');
+  const [tab, setTab] = useState<'approvals' | 'memory' | 'episodic' | 'skills' | 'mcp' | 'tiers'>('approvals');
   const [approvalFilter, setApprovalFilter] = useState<'pending' | 'all'>('pending');
   const [actions, setActions] = useState<PendingAction[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
@@ -44,6 +46,9 @@ export function LivingBrainPanel({
   const [episodic, setEpisodic] = useState<EpisodicMemoryItem[]>([]);
   const [skills, setSkills] = useState<BrainSkill[]>([]);
   const [skillsLoadError, setSkillsLoadError] = useState<string | null>(null);
+  const [mcpServers, setMcpServers] = useState<McpServer[]>([]);
+  const [mcpEncryptionConfigured, setMcpEncryptionConfigured] = useState(true);
+  const [mcpLoadError, setMcpLoadError] = useState<string | null>(null);
   const [tiers, setTiers] = useState<ProcessTierConfig[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [dirtyKeys, setDirtyKeys] = useState<Set<string>>(new Set());
@@ -59,7 +64,7 @@ export function LivingBrainPanel({
 
   const loadAll = useCallback(async () => {
     try {
-      const [p, pendingOnly, w, e, t, sk] = await Promise.all([
+      const [p, pendingOnly, w, e, t, sk, mcpRes] = await Promise.all([
         livingBrainApi.listPendingActions(approvalFilter),
         approvalFilter === 'pending'
           ? Promise.resolve<PendingAction[] | null>(null)
@@ -74,6 +79,14 @@ export function LivingBrainPanel({
             list: [] as BrainSkill[],
             err: err instanceof Error ? err.message : 'No se pudieron cargar las skills',
           })),
+        mcpApi
+          .list()
+          .then((res) => ({ ...res, err: null as string | null }))
+          .catch((err: unknown) => ({
+            servers: [] as McpServer[],
+            encryptionConfigured: true,
+            err: err instanceof Error ? err.message : 'No se pudieron cargar los servidores MCP',
+          })),
       ]);
       setLoadError(null);
       setActions(p);
@@ -83,6 +96,9 @@ export function LivingBrainPanel({
       setTiers(t);
       setSkills(sk.list);
       setSkillsLoadError(sk.err);
+      setMcpServers(mcpRes.servers);
+      setMcpEncryptionConfigured(mcpRes.encryptionConfigured);
+      setMcpLoadError(mcpRes.err);
       setDrafts((prev) => {
         const next = { ...prev };
         for (const sec of w) {
@@ -273,6 +289,7 @@ export function LivingBrainPanel({
               ['memory', `Working Memory (${sections.length})`],
               ['episodic', `Memoria Episódica (${episodic.length})`],
               ['skills', `Skills (${skills.length})`],
+              ['mcp', `MCP (${mcpServers.length})`],
               ['tiers', `Tiers IA (${tiers.length})`],
             ] as const
           ).map(([key, label]) => (
@@ -376,6 +393,19 @@ export function LivingBrainPanel({
         <SkillsTab
           skills={skills}
           loadError={skillsLoadError}
+          onChanged={async (msg) => {
+            setError(null);
+            setNotice(msg);
+            await loadAll();
+          }}
+          onError={(msg) => setError(msg)}
+        />
+      )}
+      {tab === 'mcp' && (
+        <McpServersTab
+          servers={mcpServers}
+          encryptionConfigured={mcpEncryptionConfigured}
+          loadError={mcpLoadError}
           onChanged={async (msg) => {
             setError(null);
             setNotice(msg);
