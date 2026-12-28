@@ -308,6 +308,9 @@ export const backlogKindSchema = z.enum([
   'new_product_idea',
   'security_hardening',
   'research',
+  'bug_app',
+  'feature_app',
+  'negocio',
 ]);
 
 export const backlogStatusSchema = z.enum([
@@ -329,12 +332,15 @@ export const backlogItemSchema = z.object({
   effort_level: z.enum(['low', 'medium', 'high']),
   summary_md: z.string(),
   venom_spec_md: z.string(),
-  source_type: z.enum(['radar_item', 'url_analysis', 'manual']),
+  source_type: z.enum(['radar_item', 'url_analysis', 'manual', 'app_feedback']),
   source_radar_item_id: z.string().uuid().nullable(),
   source_analysis_id: z.string().uuid().nullable(),
   source_url: z.string().nullable(),
   pr_url: z.string().nullable(),
   owner_notes: z.string(),
+  report_count: z.number().optional(),
+  last_reported_at: z.string().nullable().optional(),
+  app_metadata: z.record(z.unknown()).optional(),
   decided_at: z.string().nullable(),
   completed_at: z.string().nullable(),
   created_at: z.string(),

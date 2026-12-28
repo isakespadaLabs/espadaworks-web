@@ -20,7 +20,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
@@ -49,6 +49,9 @@ export function BacklogItemCard({
   const [specDraft, setSpecDraft] = useState(item.venom_spec_md);
   const [prUrlDraft, setPrUrlDraft] = useState(item.pr_url ?? '');
   const [priorityDraft, setPriorityDraft] = useState(String(item.priority_score));
+  useEffect(() => {
+    setPriorityDraft(String(item.priority_score));
+  }, [item.priority_score]);
 
   const [busy, setBusy] = useState(false);
   const [generatingSpec, setGeneratingSpec] = useState(false);
@@ -138,6 +141,14 @@ export function BacklogItemCard({
           <div className="flex flex-wrap items-center gap-2">
             <BacklogStatusBadge status={item.status} />
             <BacklogKindBadge kind={item.kind} />
+            {(item.source_type === 'app_feedback' || (item.report_count ?? 1) > 1) && (
+              <StatusBadge tone={(item.report_count ?? 1) >= 3 ? 'danger' : 'warning'}>
+                👥 {item.report_count ?? 1}x reporte{(item.report_count ?? 1) === 1 ? '' : 's'}
+              </StatusBadge>
+            )}
+            {typeof item.app_metadata?.app_name === 'string' && item.app_metadata.app_name && (
+              <StatusBadge tone="neutral">📱 {item.app_metadata.app_name}</StatusBadge>
+            )}
             <StatusBadge tone={item.priority_score >= 80 ? 'danger' : 'info'}>
               Prioridad {item.priority_score}/100
             </StatusBadge>

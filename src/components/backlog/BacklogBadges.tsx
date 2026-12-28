@@ -30,6 +30,9 @@ const kindMap: Record<
   new_product_idea: { label: 'Idea producto', tone: 'warning' },
   security_hardening: { label: 'Seguridad', tone: 'danger' },
   research: { label: 'Investigación', tone: 'neutral' },
+  bug_app: { label: 'Bug App', tone: 'danger' },
+  feature_app: { label: 'Idea App', tone: 'warning' },
+  negocio: { label: 'Negocio', tone: 'info' },
 };
 
 export function BacklogStatusBadge({ status }: { status: BacklogItemStatus }) {

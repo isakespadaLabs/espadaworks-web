@@ -112,6 +112,9 @@ export function BacklogCreateModal({
               onChange={(e) => setKind(e.target.value as BacklogItemKind)}
               className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm"
             >
+              <option value="bug_app">Bug App (usuarios)</option>
+              <option value="feature_app">Idea App (usuarios)</option>
+              <option value="negocio">Negocio / Operación</option>
               <option value="new_skill_venom">Skill Venom</option>
               <option value="improve_asset">Mejora activo</option>
               <option value="security_hardening">Seguridad</option>

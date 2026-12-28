@@ -30,6 +30,7 @@ export function BacklogPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [tab, setTab] = useState<BacklogTab>('proposed');
   const [assetFilter, setAssetFilter] = useState<string>('');
+  const [kindGroup, setKindGroup] = useState<'all' | 'app_feedback' | 'negocio' | 'tech'>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState<string | null>(null);
@@ -62,8 +63,15 @@ export function BacklogPage() {
   );
 
   const filteredByAsset = useMemo(
-    () => (assetFilter ? items.filter((i) => i.asset_id === assetFilter) : items),
-    [items, assetFilter],
+    () =>
+      items.filter((i) => {
+        if (assetFilter && i.asset_id !== assetFilter) return false;
+        if (kindGroup === 'app_feedback') return i.source_type === 'app_feedback' || i.kind === 'bug_app' || i.kind === 'feature_app';
+        if (kindGroup === 'negocio') return i.kind === 'negocio';
+        if (kindGroup === 'tech') return i.kind !== 'bug_app' && i.kind !== 'feature_app' && i.kind !== 'negocio';
+        return true;
+      }),
+    [items, assetFilter, kindGroup],
   );
 
   const currentTabStatuses = tabDefs.find((t) => t.key === tab)?.statuses ?? ['proposed'];
@@ -123,18 +131,30 @@ export function BacklogPage() {
           })}
         </div>
 
-        <select
-          value={assetFilter}
-          onChange={(e) => setAssetFilter(e.target.value)}
-          className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs"
-        >
-          <option value="">Todos los activos</option>
-          {assets.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={kindGroup}
+            onChange={(e) => setKindGroup(e.target.value as 'all' | 'app_feedback' | 'negocio' | 'tech')}
+            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs"
+          >
+            <option value="all">Todas las categorías</option>
+            <option value="app_feedback">📱 Reportes App (Bugs / Ideas)</option>
+            <option value="negocio">💼 Negocio</option>
+            <option value="tech">⚙️ Técnico / Venom / Radar</option>
+          </select>
+          <select
+            value={assetFilter}
+            onChange={(e) => setAssetFilter(e.target.value)}
+            className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs"
+          >
+            <option value="">Todos los activos</option>
+            {assets.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {error && (
