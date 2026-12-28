@@ -10,6 +10,7 @@ import {
   deepHealthSchema,
   lessonSchema,
   memoryBackupSnapshotSchema,
+  osvScanReportSchema,
   radarBriefingSchema,
   radarItemSchema,
   radarSourceSchema,
@@ -26,6 +27,7 @@ import {
   type ContextPack,
   type DeepHealth,
   type MemoryBackupSnapshot,
+  type OsvScanReport,
   type RadarBriefing,
   type RadarItem,
   type RadarRelevance,
@@ -403,6 +405,12 @@ export const brainApi = {
     brainRequest(`/api/v1/backlog/${encodeURIComponent(id)}/generate-spec`, backlogItemSchema, {
       method: 'POST',
       body: JSON.stringify({}),
+    }),
+
+  runSecurityScan: (opts?: { include_low?: boolean }): Promise<OsvScanReport> =>
+    brainRequest('/api/v1/security/scan', osvScanReportSchema, {
+      method: 'POST',
+      body: JSON.stringify(opts ?? {}),
     }),
 
   deleteBacklogItem: (id: string): Promise<{ deleted: true; id: string }> =>

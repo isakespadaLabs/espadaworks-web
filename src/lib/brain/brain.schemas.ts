@@ -428,6 +428,19 @@ export const adminClientProjectSchema = clientProjectSchema.extend({
   members: z.array(clientMemberSchema).default([]),
 });
 
+export const osvScanReportSchema = z.object({
+  scannedAt: z.string(),
+  reposScanned: z.number(),
+  reposWithoutLockfile: z.array(z.string()),
+  packagesChecked: z.number(),
+  vulnerabilitiesFound: z.number(),
+  newRadarItemsCreated: z.number(),
+  newBacklogItemsCreated: z.number().optional(),
+  alertsSent: z.number(),
+  errors: z.array(z.string()),
+});
+
+export type OsvScanReport = z.infer<typeof osvScanReportSchema>;
 export type ClientLead = z.infer<typeof clientLeadSchema>;
 export type ClientLeadStatus = z.infer<typeof clientLeadStatusSchema>;
 export type ClientProject = z.infer<typeof clientProjectSchema>;

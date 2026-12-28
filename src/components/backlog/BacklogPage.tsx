@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
@@ -33,6 +33,7 @@ export function BacklogPage() {
   const [kindGroup, setKindGroup] = useState<'all' | 'app_feedback' | 'negocio' | 'tech'>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [scanningCves, setScanningCves] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,6 +88,40 @@ export function BacklogPage() {
     setNotice('Propuesta eliminada del Backlog.');
   }
 
+  async function handleSecurityScan() {
+    setScanningCves(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const report = await brainApi.runSecurityScan();
+      const added = report.newBacklogItemsCreated ?? 0;
+      const hasErrors = report.errors.length > 0;
+      if (report.reposScanned === 0 && hasErrors) {
+        setError(`Error en auditoría OSV.dev: ${report.errors.slice(0, 2).join(' · ')}`);
+      } else if (report.reposScanned === 0 && report.reposWithoutLockfile.length === 0) {
+        setNotice('🛡️ No hay repos configurados todavía para auditar CVEs (SECURITY_SCAN_REPOS o activos).');
+      } else if (report.reposScanned === 0 && report.reposWithoutLockfile.length > 0) {
+        setNotice(`🛡️ Sin lockfiles compatibles en: ${report.reposWithoutLockfile.join(', ')}.`);
+      } else if (report.vulnerabilitiesFound === 0) {
+        if (hasErrors) {
+          setError(`Auditoría OSV.dev parcial (${report.reposScanned} repo(s), ${report.packagesChecked} paquetes, 0 CVEs en los escaneados; fallos: ${report.errors.slice(0, 2).join(' · ')})`);
+        } else {
+          setNotice(`🛡️ Auditoría OSV.dev limpia (0 €): ${report.reposScanned} repo(s), ${report.packagesChecked} paquetes reales, 0 vulnerabilidades conocidas.`);
+        }
+      } else {
+        setNotice(
+          `🛡️ Auditoría OSV.dev: ${report.vulnerabilitiesFound} vulnerabilidad(es) en ${report.packagesChecked} paquetes (${report.reposScanned} repo(s))${added > 0 ? ` · ${added} nueva(s) añadidas al Backlog` : ''}.`,
+        );
+        if (hasErrors) setError(`Avisos parciales OSV.dev: ${report.errors.slice(0, 2).join(' · ')}`);
+        if (added > 0) await loadAll();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo completar el escaneo de seguridad');
+    } finally {
+      setScanningCves(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -102,6 +137,10 @@ export function BacklogPage() {
           <ActionButton onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" />
             Nueva tarea
+          </ActionButton>
+          <ActionButton variant="secondary" loading={scanningCves} onClick={() => void handleSecurityScan()}>
+            <ShieldCheck className="h-4 w-4" />
+            Auditar CVEs
           </ActionButton>
           <ActionButton variant="secondary" loading={loading} onClick={() => void loadAll()}>
             <RefreshCw className="h-4 w-4" />
