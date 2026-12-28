@@ -20,14 +20,17 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { mcpApi, type McpServer } from '@/lib/brain/mcp.client';
+import { mcpApi, type McpPreset, type McpServer } from '@/lib/brain/mcp.client';
 import { McpServerForm } from './McpServerForm';
 
 interface McpServersTabProps {
   servers: McpServer[];
+  presets: McpPreset[];
+  initialPresetId?: string | null;
+  onClearPresetParam?: () => void;
   encryptionConfigured: boolean;
   loadError: string | null;
   onChanged: (message: string) => Promise<void>;
@@ -42,15 +45,28 @@ const POLICY_LABELS: Record<McpServer['write_policy'], { label: string; tone: 'i
 
 export function McpServersTab({
   servers,
+  presets,
+  initialPresetId,
+  onClearPresetParam,
   encryptionConfigured,
   loadError,
   onChanged,
   onError,
 }: McpServersTabProps) {
   const [creating, setCreating] = useState(false);
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [editing, setEditing] = useState<McpServer | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!initialPresetId) return;
+    const matched = presets.find((p) => p.id === initialPresetId);
+    if (!matched) return;
+    setEditing(null);
+    setActivePresetId(matched.id);
+    setCreating(true);
+  }, [initialPresetId, presets]);
 
   async function handleSync(srv: McpServer) {
     setBusyId(`sync:${srv.id}`);
@@ -100,6 +116,7 @@ export function McpServersTab({
           variant="primary"
           onClick={() => {
             setEditing(null);
+            setActivePresetId(null);
             setCreating(true);
           }}
         >
@@ -126,15 +143,21 @@ export function McpServersTab({
 
       {(creating || editing) && (
         <McpServerForm
-          key={editing?.id ?? '__new__'}
+          key={editing?.id ?? `__new__:${activePresetId ?? ''}`}
           editing={editing}
+          presets={presets}
+          initialPresetId={activePresetId}
           onCancel={() => {
             setCreating(false);
             setEditing(null);
+            setActivePresetId(null);
+            if (initialPresetId) onClearPresetParam?.();
           }}
           onSaved={async (msg) => {
             setCreating(false);
             setEditing(null);
+            setActivePresetId(null);
+            if (initialPresetId) onClearPresetParam?.();
             await onChanged(msg);
           }}
         />

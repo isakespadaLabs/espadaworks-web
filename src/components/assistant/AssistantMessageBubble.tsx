@@ -5,14 +5,34 @@
  */
 'use client';
 
-import { Bot, Mic, Reply, Terminal, Volume2, VolumeX } from 'lucide-react';
+import { Bot, ExternalLink, Mic, Reply, Terminal, Volume2, VolumeX } from 'lucide-react';
 import type { AssistantMessage } from '@/lib/brain/assistant.client';
 
 interface DisplayOption {
   label: string;
-  kind: 'approve_action' | 'reject_action' | 'follow_up';
+  kind: 'approve_action' | 'reject_action' | 'follow_up' | 'open_url';
   actionId?: string;
   legacyPrompt?: string;
+  url?: string;
+}
+
+const VALID_ASSISTANT_TABS = new Set(['approvals', 'memory', 'episodic', 'skills', 'mcp', 'tiers']);
+
+function extractAssistantDeepLink(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    if (parsed.pathname !== '/brain/assistant') return null;
+    const params = new URLSearchParams();
+    const tab = parsed.searchParams.get('tab');
+    const preset = parsed.searchParams.get('preset')?.trim().toLowerCase();
+    if (tab && VALID_ASSISTANT_TABS.has(tab)) params.set('tab', tab);
+    if (preset && /^[a-z0-9-]{2,40}$/.test(preset)) params.set('preset', preset);
+    const qs = params.toString();
+    return qs ? `/brain/assistant?${qs}` : '/brain/assistant';
+  } catch {
+    return null;
+  }
 }
 
 function parseMessageOptions(actionTaken: Record<string, unknown> | null): DisplayOption[] {
@@ -33,6 +53,8 @@ function parseMessageOptions(actionTaken: Record<string, unknown> | null): Displ
           kind,
           actionId: typeof rec.action_id === 'string' ? rec.action_id : undefined,
         });
+      } else if (label && kind === 'open_url' && typeof rec.url === 'string' && /^https?:\/\//i.test(rec.url.trim())) {
+        out.push({ label, kind, url: rec.url.trim() });
       }
     }
     return out;
@@ -68,6 +90,7 @@ interface AssistantMessageBubbleProps {
   sending: boolean;
   onReply: (message: AssistantMessage) => void;
   onSelectOption: (messageId: string, index: number, legacyPrompt?: string) => void;
+  onOpenDeepLink?: (internalPath: string) => void;
 }
 
 export function AssistantMessageBubble({
@@ -77,6 +100,7 @@ export function AssistantMessageBubble({
   sending,
   onReply,
   onSelectOption,
+  onOpenDeepLink,
 }: AssistantMessageBubbleProps) {
   const isUser = msg.role === 'user';
   const actionType =
@@ -181,6 +205,34 @@ export function AssistantMessageBubble({
             {options.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1 font-sans">
                 {options.map((opt, idx) => {
+                  if (opt.kind === 'open_url' && opt.url) {
+                    const internalPath = extractAssistantDeepLink(opt.url);
+                    if (internalPath && onOpenDeepLink) {
+                      return (
+                        <button
+                          key={`${msg.id}-opt-${idx}`}
+                          type="button"
+                          onClick={() => onOpenDeepLink(internalPath)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-accent/50 bg-accent/15 px-2.5 py-1 text-xs font-medium text-fg transition hover:bg-accent hover:text-accent-fg"
+                        >
+                          {opt.label}
+                          <ExternalLink className="h-3 w-3 opacity-75" />
+                        </button>
+                      );
+                    }
+                    return (
+                      <a
+                        key={`${msg.id}-opt-${idx}`}
+                        href={opt.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-accent/50 bg-accent/15 px-2.5 py-1 text-xs font-medium text-fg transition hover:bg-accent hover:text-accent-fg"
+                      >
+                        {opt.label}
+                        <ExternalLink className="h-3 w-3 opacity-75" />
+                      </a>
+                    );
+                  }
                   const isResolved =
                     (opt.kind === 'approve_action' &&
                       Boolean(opt.actionId) &&

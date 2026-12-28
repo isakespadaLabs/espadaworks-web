@@ -6,83 +6,23 @@
  */
 'use client';
 
-import { Lock, Plug, Save, Shield, X } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { ExternalLink, Lock, Plug, Save, Shield, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import {
+  FALLBACK_MCP_PRESETS,
   mcpApi,
   type McpAuthType,
+  type McpPreset,
   type McpSensitivity,
   type McpServer,
   type McpWritePolicy,
 } from '@/lib/brain/mcp.client';
 
-interface McpPreset {
-  id: string;
-  label: string;
-  name: string;
-  url: string;
-  authType: McpAuthType;
-  headerName: string;
-  description: string;
-  sensitivity: McpSensitivity;
-}
-
-const MCP_PRESETS: McpPreset[] = [
-  {
-    id: 'stripe',
-    label: 'Stripe',
-    name: 'Stripe',
-    url: 'https://mcp.stripe.com',
-    authType: 'bearer',
-    headerName: 'Authorization',
-    description: 'Clientes, facturas, suscripciones y cobros de Stripe',
-    sensitivity: 'private_only',
-  },
-  {
-    id: 'notion',
-    label: 'Notion',
-    name: 'Notion',
-    url: 'https://mcp.notion.com/mcp',
-    authType: 'bearer',
-    headerName: 'Authorization',
-    description: 'Páginas, bases de datos y documentación interna en Notion',
-    sensitivity: 'private_only',
-  },
-  {
-    id: 'linear',
-    label: 'Linear',
-    name: 'Linear',
-    url: 'https://mcp.linear.app/mcp',
-    authType: 'bearer',
-    headerName: 'Authorization',
-    description: 'Incidencias, proyectos y roadmap en Linear',
-    sensitivity: 'public_safe',
-  },
-  {
-    id: 'zapier',
-    label: 'Zapier MCP',
-    name: 'Zapier',
-    url: 'https://mcp.zapier.com/api/mcp/mcp',
-    authType: 'bearer',
-    headerName: 'Authorization',
-    description: 'Puente a miles de apps SaaS (Calendar, HubSpot, Holded, Shopify...)',
-    sensitivity: 'private_only',
-  },
-  {
-    id: 'custom',
-    label: 'MCP propio',
-    name: '',
-    url: 'https://',
-    authType: 'bearer',
-    headerName: 'Authorization',
-    description: '',
-    sensitivity: 'public_safe',
-  },
-];
-
 interface McpServerFormProps {
   editing: McpServer | null;
+  presets?: McpPreset[];
+  initialPresetId?: string | null;
   onCancel: () => void;
   onSaved: (message: string) => Promise<void>;
 }
@@ -99,27 +39,59 @@ function slugifyClient(raw: string): string {
     .replace(/-+$/g, '');
 }
 
-export function McpServerForm({ editing, onCancel, onSaved }: McpServerFormProps) {
-  const [name, setName] = useState(editing?.name ?? '');
-  const [slug, setSlug] = useState(editing?.slug ?? '');
-  const [description, setDescription] = useState(editing?.description ?? '');
-  const [serverUrl, setServerUrl] = useState(editing?.server_url ?? '');
-  const [authType, setAuthType] = useState<McpAuthType>(editing?.auth_type ?? 'bearer');
-  const [authHeaderName, setAuthHeaderName] = useState(editing?.auth_header_name ?? 'Authorization');
+export function McpServerForm({ editing, presets, initialPresetId, onCancel, onSaved }: McpServerFormProps) {
+  const catalog = presets && presets.length > 0 ? presets : FALLBACK_MCP_PRESETS;
+  const initialPreset = !editing && initialPresetId ? catalog.find((p) => p.id === initialPresetId) ?? null : null;
+  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(initialPreset?.id ?? null);
+  const [name, setName] = useState(editing?.name ?? initialPreset?.name ?? '');
+  const [slug, setSlug] = useState(editing?.slug ?? (initialPreset?.name ? slugifyClient(initialPreset.name) : ''));
+  const [description, setDescription] = useState(editing?.description ?? initialPreset?.description ?? '');
+  const [serverUrl, setServerUrl] = useState(editing?.server_url ?? initialPreset?.server_url ?? '');
+  const [authType, setAuthType] = useState<McpAuthType>(editing?.auth_type ?? initialPreset?.auth_type ?? 'bearer');
+  const [authHeaderName, setAuthHeaderName] = useState(
+    editing?.auth_header_name ?? initialPreset?.auth_header_name ?? 'Authorization',
+  );
   const [authSecret, setAuthSecret] = useState('');
-  const [writePolicy, setWritePolicy] = useState<McpWritePolicy>(editing?.write_policy ?? 'confirm_writes');
-  const [sensitivity, setSensitivity] = useState<McpSensitivity>(editing?.sensitivity ?? 'public_safe');
+  const [writePolicy, setWritePolicy] = useState<McpWritePolicy>(
+    editing?.write_policy ?? initialPreset?.write_policy ?? 'confirm_writes',
+  );
+  const [sensitivity, setSensitivity] = useState<McpSensitivity>(
+    editing?.sensitivity ?? initialPreset?.sensitivity ?? 'public_safe',
+  );
   const [timeoutSec, setTimeoutSec] = useState(String(Math.round((editing?.timeout_ms ?? 15000) / 1000)));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const secretInputRef = useRef<HTMLInputElement>(null);
+  const autoFocusedPresetRef = useRef<string | null>(null);
+
+  const activePreset = !editing && selectedPresetId ? catalog.find((p) => p.id === selectedPresetId) ?? null : null;
+  const showDeepLinkBanner = Boolean(
+    activePreset && initialPreset && activePreset.id === initialPreset.id && activePreset.id !== 'custom',
+  );
+
+  useEffect(() => {
+    if (
+      !editing &&
+      initialPresetId &&
+      initialPreset &&
+      initialPreset.id !== 'custom' &&
+      initialPreset.auth_type !== 'none' &&
+      autoFocusedPresetRef.current !== initialPresetId
+    ) {
+      autoFocusedPresetRef.current = initialPresetId;
+      secretInputRef.current?.focus();
+    }
+  }, [editing, initialPresetId, initialPreset]);
 
   function applyPreset(preset: McpPreset) {
+    setSelectedPresetId(preset.id);
     setName(preset.name);
     setSlug(slugifyClient(preset.name));
-    setServerUrl(preset.url);
-    setAuthType(preset.authType);
-    setAuthHeaderName(preset.headerName);
+    setServerUrl(preset.server_url);
+    setAuthType(preset.auth_type);
+    setAuthHeaderName(preset.auth_header_name);
     setDescription(preset.description);
+    setWritePolicy(preset.write_policy);
     setSensitivity(preset.sensitivity);
   }
 
@@ -188,18 +160,46 @@ export function McpServerForm({ editing, onCancel, onSaved }: McpServerFormProps
       </div>
 
       {!editing && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-fg-muted">Presets:</span>
-          {MCP_PRESETS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => applyPreset(p)}
-              className="rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] text-fg-muted transition hover:text-fg"
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] text-fg-muted">Presets oficiales:</span>
+            {catalog.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => applyPreset(p)}
+                className={`rounded-md border px-2 py-0.5 text-[11px] transition ${
+                  selectedPresetId === p.id
+                    ? 'border-accent bg-accent/15 font-medium text-fg'
+                    : 'border-border bg-surface text-fg-muted hover:text-fg'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          {showDeepLinkBanner && activePreset && (
+            <div className="flex items-center gap-1.5 rounded border border-accent/35 bg-accent/10 px-2.5 py-1.5 text-[11px] text-fg">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" />
+              <span>
+                Preset verificado <strong>{activePreset.label}</strong> pre-rellenado.{' '}
+                {activePreset.auth_type === 'none'
+                  ? 'No requiere token: pulsa "Guardar y sincronizar".'
+                  : 'Solo pega tu token cifrado abajo y pulsa "Guardar y sincronizar".'}
+              </span>
+            </div>
+          )}
+          {activePreset?.token_help_url && (
+            <a
+              href={activePreset.token_help_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline"
             >
-              {p.label}
-            </button>
-          ))}
+              <ExternalLink className="h-3 w-3" />
+              {activePreset.token_help_label || `¿Cómo sacar el token de ${activePreset.label}?`}
+            </a>
+          )}
         </div>
       )}
 
@@ -328,6 +328,7 @@ export function McpServerForm({ editing, onCancel, onSaved }: McpServerFormProps
               {authType === 'custom_headers' ? 'Cabeceras JSON (cifradas)' : 'Token / API Key (cifrado AES-256-GCM)'}
             </span>
             <input
+              ref={secretInputRef}
               type="password"
               required={secretRequired}
               value={authSecret}

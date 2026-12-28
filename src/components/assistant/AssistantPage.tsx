@@ -7,6 +7,7 @@
 'use client';
 
 import { MessageSquare, Mic, Plus, RefreshCw, Reply, Send, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
@@ -28,6 +29,7 @@ const QUICK_PROMPTS = [
 ];
 
 export function AssistantPage() {
+  const router = useRouter();
   const [conversations, setConversations] = useState<AssistantConversation[]>([]);
   const [voices, setVoices] = useState<SpanishVoicePreset[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -311,6 +313,7 @@ export function AssistantPage() {
                   sending={sending}
                   onReply={setReplyTarget}
                   onSelectOption={(mId, idx, legacy) => void handleSelectOption(mId, idx, legacy)}
+                  onOpenDeepLink={(internalPath) => router.push(internalPath, { scroll: false })}
                 />
               ))
             )}

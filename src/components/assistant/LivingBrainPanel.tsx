@@ -7,6 +7,7 @@
 'use client';
 
 import { AlertTriangle, Brain, Download, RefreshCw, Upload } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
@@ -17,7 +18,7 @@ import {
   type ProcessTierConfig,
   type WorkingMemorySection,
 } from '@/lib/brain/living-brain.client';
-import { mcpApi, type McpServer } from '@/lib/brain/mcp.client';
+import { FALLBACK_MCP_PRESETS, mcpApi, type McpPreset, type McpServer } from '@/lib/brain/mcp.client';
 import { skillsApi, type BrainSkill } from '@/lib/brain/skills.client';
 import { ApprovalsTab } from './ApprovalsTab';
 import { BackupRestoreModal } from './BackupRestoreModal';
@@ -33,12 +34,18 @@ interface LivingBrainPanelProps {
   onActionExecuted: (summaryMd: string) => void;
 }
 
+type BrainPanelTab = 'approvals' | 'memory' | 'episodic' | 'skills' | 'mcp' | 'tiers';
+const VALID_TABS = new Set<BrainPanelTab>(['approvals', 'memory', 'episodic', 'skills', 'mcp', 'tiers']);
+
 export function LivingBrainPanel({
   activeConversationId,
   refreshSignal,
   onActionExecuted,
 }: LivingBrainPanelProps) {
-  const [tab, setTab] = useState<'approvals' | 'memory' | 'episodic' | 'skills' | 'mcp' | 'tiers'>('approvals');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<BrainPanelTab>('approvals');
   const [approvalFilter, setApprovalFilter] = useState<'pending' | 'all'>('pending');
   const [actions, setActions] = useState<PendingAction[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
@@ -47,12 +54,26 @@ export function LivingBrainPanel({
   const [skills, setSkills] = useState<BrainSkill[]>([]);
   const [skillsLoadError, setSkillsLoadError] = useState<string | null>(null);
   const [mcpServers, setMcpServers] = useState<McpServer[]>([]);
+  const [mcpPresets, setMcpPresets] = useState<McpPreset[]>(FALLBACK_MCP_PRESETS);
   const [mcpEncryptionConfigured, setMcpEncryptionConfigured] = useState(true);
   const [mcpLoadError, setMcpLoadError] = useState<string | null>(null);
   const [tiers, setTiers] = useState<ProcessTierConfig[]>([]);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [dirtyKeys, setDirtyKeys] = useState<Set<string>>(new Set());
   const dirtyKeysRef = useRef<Set<string>>(new Set());
+
+  const queryTab = searchParams.get('tab');
+  const queryPreset = searchParams.get('preset')?.trim().toLowerCase() || null;
+
+  useEffect(() => {
+    if (queryTab && VALID_TABS.has(queryTab as BrainPanelTab)) {
+      setTab(queryTab as BrainPanelTab);
+      if (queryTab === 'mcp') panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (queryPreset) {
+      setTab('mcp');
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [queryTab, queryPreset]);
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reflecting, setReflecting] = useState(false);
@@ -85,6 +106,7 @@ export function LivingBrainPanel({
           .catch((err: unknown) => ({
             servers: [] as McpServer[],
             encryptionConfigured: true,
+            presets: FALLBACK_MCP_PRESETS,
             err: err instanceof Error ? err.message : 'No se pudieron cargar los servidores MCP',
           })),
       ]);
@@ -97,6 +119,7 @@ export function LivingBrainPanel({
       setSkills(sk.list);
       setSkillsLoadError(sk.err);
       setMcpServers(mcpRes.servers);
+      if (mcpRes.presets.length > 0) setMcpPresets(mcpRes.presets);
       setMcpEncryptionConfigured(mcpRes.encryptionConfigured);
       setMcpLoadError(mcpRes.err);
       setDrafts((prev) => {
@@ -128,34 +151,19 @@ export function LivingBrainPanel({
   }
 
   async function handleApprove(id: string) {
-    setBusyId(id);
-    setError(null);
-    setNotice(null);
+    setBusyId(id); setError(null); setNotice(null);
     try {
       const res = await livingBrainApi.approveAction(id);
-      setNotice(res.summaryMd);
-      onActionExecuted(res.summaryMd);
-      await loadAll();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error ejecutando la acción');
-    } finally {
-      setBusyId(null);
-    }
+      setNotice(res.summaryMd); onActionExecuted(res.summaryMd); await loadAll();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Error ejecutando la acción'); } finally { setBusyId(null); }
   }
 
   async function handleReject(id: string) {
-    setBusyId(id);
-    setError(null);
+    setBusyId(id); setError(null);
     try {
       const res = await livingBrainApi.rejectAction(id);
-      setNotice(res.summaryMd);
-      onActionExecuted(res.summaryMd);
-      await loadAll();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error cancelando la acción');
-    } finally {
-      setBusyId(null);
-    }
+      setNotice(res.summaryMd); onActionExecuted(res.summaryMd); await loadAll();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Error cancelando la acción'); } finally { setBusyId(null); }
   }
 
   async function handleSaveSection(sec: WorkingMemorySection) {
@@ -208,16 +216,11 @@ export function LivingBrainPanel({
   }
 
   async function handleDeleteEpisodic(id: string) {
-    setBusyId(id);
-    setError(null);
+    setBusyId(id); setError(null);
     try {
       await livingBrainApi.deleteEpisodicMemory(id);
       setEpisodic((prev) => prev.filter((item) => item.id !== id));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo borrar el recuerdo');
-    } finally {
-      setBusyId(null);
-    }
+    } catch (err) { setError(err instanceof Error ? err.message : 'No se pudo borrar el recuerdo'); } finally { setBusyId(null); }
   }
 
   async function handleUpdateTier(processKey: string, label: string, tier: EditableBrainTier) {
@@ -275,6 +278,7 @@ export function LivingBrainPanel({
   }
 
   return (
+    <div ref={panelRef}>
     <SurfaceCard className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -404,6 +408,9 @@ export function LivingBrainPanel({
       {tab === 'mcp' && (
         <McpServersTab
           servers={mcpServers}
+          presets={mcpPresets}
+          initialPresetId={queryPreset}
+          onClearPresetParam={() => router.replace('/brain/assistant?tab=mcp', { scroll: false })}
           encryptionConfigured={mcpEncryptionConfigured}
           loadError={mcpLoadError}
           onChanged={async (msg) => {
@@ -415,20 +422,14 @@ export function LivingBrainPanel({
         />
       )}
       {tab === 'tiers' && (
-        <ProcessTiersTab
-          tiers={tiers}
-          busyKey={busyId}
-          onChangeTier={(key, label, nextTier) => void handleUpdateTier(key, label, nextTier)}
-        />
+        <ProcessTiersTab tiers={tiers} busyKey={busyId} onChangeTier={(k, l, t) => void handleUpdateTier(k, l, t)} />
       )}
       <BackupRestoreModal
         open={restoreOpen}
         onClose={() => setRestoreOpen(false)}
-        onRestored={(summary) => {
-          setNotice(summary);
-          void loadAll();
-        }}
+        onRestored={(summary) => { setNotice(summary); void loadAll(); }}
       />
     </SurfaceCard>
+    </div>
   );
 }
