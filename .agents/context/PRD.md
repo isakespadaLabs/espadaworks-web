@@ -16,9 +16,9 @@
 2. **Panel Privado de `EspadaWorks Brain` (`/brain/*` — solo Owner):**
    - Centro de mando personal del Cerebro Vivo 24/7, diseñado para operar desde escritorio o móvil sin necesidad de abrir el PC/IDE.
    - Permite gestionar la **Memoria Viva** (Activos, bloques `[AUTO-GIT]`, Working Memory, Memoria Episódica y lecciones aprendidas), monitorizar la salud y cola del motor, lanzar y revisar análisis de enlaces (`/brain/inbox`), consultar briefings del radar (`/brain/radar`), operar Pre-venta IA (`/brain/presales`), y conversar / aprobar acciones dinámicas en `/brain/assistant`.
-3. **Portal Hub de Clientes (`/portal` — Capa 4, multi-tenant aislado):**
-   - Espacio privado ligero donde cada cliente aprobado ve únicamente las fichas de sus servicios contratados con **EspadaWorks** y accede en 1 clic a su **Panel de Control aislado de Venom HQ** (`control_panel_url`), además de revisar propuestas/maquetas publicadas para él.
-   - El PRD, las peticiones de cambio, el seguimiento y las aprobaciones de cada proyecto viven exclusivamente dentro de la instancia Venom HQ de ese cliente (nunca duplicados en `espadaworks-web`/`espadaworks-brain`), y el cliente **nunca** accede al código ni al motor de Venom.
+3. **Portal Hub de Clientes (`/portal` — Capa 4, multi-tenant aislado) y Futuro Modo Cliente (`BRAIN_EDITION=client`):**
+   - En la instancia **Padre (`espadaworks.com`)**, `/portal` muestra a cada cliente aprobado únicamente sus servicios contratados, propuestas/maquetas publicadas y accesos directos a su **Brain dedicado** y al **"Cristal del Taller" 3D** de Venom (modo monitor en vivo).
+   - En cada **instancia cliente** (ej. `brain.gordite.com`), `espadaworks-web` en **Modo Cliente** es la **única interfaz web del cliente** (Chat, único Backlog unificando reportes de usuarios de su app + negocio, Skills, MCPs y Buzones), eliminando la necesidad de incrustar un panel HQ separado dentro de la app del cliente y dejando su BD 100 % limpia. Ver mapa completo en `../labs-brain/.agents/context/architecture/06-brain-venom-and-client-model.md`.
 
 ---
 
