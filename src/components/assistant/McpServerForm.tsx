@@ -189,7 +189,7 @@ export function McpServerForm({ editing, presets, initialPresetId, onCancel, onS
               </span>
             </div>
           )}
-          {activePreset?.token_help_url && (
+          {activePreset?.token_help_url ? (
             <a
               href={activePreset.token_help_url}
               target="_blank"
@@ -199,7 +199,9 @@ export function McpServerForm({ editing, presets, initialPresetId, onCancel, onS
               <ExternalLink className="h-3 w-3" />
               {activePreset.token_help_label || `¿Cómo sacar el token de ${activePreset.label}?`}
             </a>
-          )}
+          ) : activePreset?.token_help_label ? (
+            <p className="text-[11px] text-fg-muted">{activePreset.token_help_label}</p>
+          ) : null}
         </div>
       )}
 
