@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.6 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + **Buzones IMAP Multi-Cuenta `0–100` + Backlog** + Prospección Instagram Híbrida + Golden Evals Jaccard + Backup/Restore 3-2-1)
+> **Versión:** 2.7 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + **Skills Declarativas `brain_skills` + Packs JSON** + Buzones IMAP Multi-Cuenta `0–100` + Instagram Híbrido + Golden Evals Jaccard + Backup/Restore 3-2-1)
 
 ---
 
@@ -75,6 +75,7 @@ labs-web/
     │       ├── evals.client.ts          # Capa 6: Runner de Golden Evals (casos, modelos, ejecuciones y edición/archivado)
     │       ├── living-brain.client.ts   # Capa 6: Working/Episodic Memory, Pending Actions, Tiers, Reflect y Backup/Restore JSON
     │       ├── mailbox.client.ts        # Buzones IMAP multi-cuenta (CRUD, test conexión, resumen privado 0–100 y 1 clic al Backlog)
+    │       ├── skills.client.ts         # Anillo 2a: Skills Declarativas brain_skills (CRUD + exportar/importar Packs JSON public_safe)
     │       └── brain.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
@@ -140,7 +141,7 @@ labs-web/
     │   │   ├── PresalesTierSelector.tsx
     │   │   ├── PresalesUrlForm.tsx
     │   │   └── PublicPreviewPage.tsx
-    │   ├── assistant/            # Capas 5a–6 (Owner): Cerebro Vivo, Voz, Opciones Dinámicas, Tiers IA, Backup/Restore y Reply
+    │   ├── assistant/            # Capas 5a–6 + Anillo 2a (Owner): Cerebro Vivo, Voz, Skills Declarativas, Tiers IA, Backup/Restore y Reply
     │   │   ├── ApprovalsTab.tsx
     │   │   ├── AssistantMessageBubble.tsx
     │   │   ├── AssistantPage.tsx
@@ -148,6 +149,8 @@ labs-web/
     │   │   ├── EpisodicMemoryTab.tsx
     │   │   ├── LivingBrainPanel.tsx
     │   │   ├── ProcessTiersTab.tsx
+    │   │   ├── SkillEditorForm.tsx
+    │   │   ├── SkillsTab.tsx
     │   │   ├── VoiceSettingsBar.tsx
     │   │   └── WorkingMemoryTab.tsx
     │   └── portal/               # Capa 4 + 4.5 (Multi-Tenant): Hub de Servicios + propuestas/maquetas
