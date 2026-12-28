@@ -18,7 +18,7 @@ import {
   type ProcessTierConfig,
   type WorkingMemorySection,
 } from '@/lib/brain/living-brain.client';
-import { FALLBACK_MCP_PRESETS, mcpApi, type McpPreset, type McpServer } from '@/lib/brain/mcp.client';
+import { FALLBACK_MCP_PRESETS, mcpApi, type McpPreset, type McpServer, type McpServerExposure } from '@/lib/brain/mcp.client';
 import { skillsApi, type BrainSkill } from '@/lib/brain/skills.client';
 import { ApprovalsTab } from './ApprovalsTab';
 import { BackupRestoreModal } from './BackupRestoreModal';
@@ -55,6 +55,7 @@ export function LivingBrainPanel({
   const [skillsLoadError, setSkillsLoadError] = useState<string | null>(null);
   const [mcpServers, setMcpServers] = useState<McpServer[]>([]);
   const [mcpPresets, setMcpPresets] = useState<McpPreset[]>(FALLBACK_MCP_PRESETS);
+  const [mcpServerExposure, setMcpServerExposure] = useState<McpServerExposure | undefined>(undefined);
   const [mcpEncryptionConfigured, setMcpEncryptionConfigured] = useState(true);
   const [mcpLoadError, setMcpLoadError] = useState<string | null>(null);
   const [tiers, setTiers] = useState<ProcessTierConfig[]>([]);
@@ -107,6 +108,7 @@ export function LivingBrainPanel({
             servers: [] as McpServer[],
             encryptionConfigured: true,
             presets: FALLBACK_MCP_PRESETS,
+            serverExposure: undefined as McpServerExposure | undefined,
             err: err instanceof Error ? err.message : 'No se pudieron cargar los servidores MCP',
           })),
       ]);
@@ -120,6 +122,7 @@ export function LivingBrainPanel({
       setSkillsLoadError(sk.err);
       setMcpServers(mcpRes.servers);
       if (mcpRes.presets.length > 0) setMcpPresets(mcpRes.presets);
+      setMcpServerExposure(mcpRes.serverExposure);
       setMcpEncryptionConfigured(mcpRes.encryptionConfigured);
       setMcpLoadError(mcpRes.err);
       setDrafts((prev) => {
@@ -409,6 +412,7 @@ export function LivingBrainPanel({
         <McpServersTab
           servers={mcpServers}
           presets={mcpPresets}
+          serverExposure={mcpServerExposure}
           initialPresetId={queryPreset}
           onClearPresetParam={() => router.replace('/brain/assistant?tab=mcp', { scroll: false })}
           encryptionConfigured={mcpEncryptionConfigured}

@@ -58,10 +58,20 @@ export const mcpPresetSchema = z.object({
   token_help_label: z.string().nullish(),
 });
 
+export const mcpServerExposureSchema = z.object({
+  enabled: z.boolean(),
+  readOnly: z.boolean(),
+  allowPrivate: z.boolean(),
+  toolsCount: z.number(),
+  resourcesCount: z.number(),
+  promptsCount: z.number(),
+});
+
 export const mcpListResponseSchema = z.object({
   servers: z.array(mcpServerSchema),
   encryptionConfigured: z.boolean(),
   presets: z.array(mcpPresetSchema).default([]),
+  serverExposure: mcpServerExposureSchema.optional(),
 });
 
 export const mcpCreateResponseSchema = z.object({
@@ -76,6 +86,7 @@ export const mcpSingleResponseSchema = z.object({
 export type CachedMcpTool = z.infer<typeof cachedMcpToolSchema>;
 export type McpServer = z.infer<typeof mcpServerSchema>;
 export type McpPreset = z.infer<typeof mcpPresetSchema>;
+export type McpServerExposure = z.infer<typeof mcpServerExposureSchema>;
 export type McpTransport = z.infer<typeof mcpTransportSchema>;
 export type McpAuthType = z.infer<typeof mcpAuthTypeSchema>;
 export type McpWritePolicy = z.infer<typeof mcpWritePolicySchema>;
@@ -201,8 +212,12 @@ export interface CreateMcpServerPayload {
 export type UpdateMcpServerPayload = Partial<Omit<CreateMcpServerPayload, 'slug' | 'auto_sync'>>;
 
 export const mcpApi = {
-  list: (): Promise<{ servers: McpServer[]; encryptionConfigured: boolean; presets: McpPreset[] }> =>
-    brainRequest('/api/v1/mcp/servers', mcpListResponseSchema),
+  list: (): Promise<{
+    servers: McpServer[];
+    encryptionConfigured: boolean;
+    presets: McpPreset[];
+    serverExposure?: McpServerExposure;
+  }> => brainRequest('/api/v1/mcp/servers', mcpListResponseSchema),
 
   create: (payload: CreateMcpServerPayload): Promise<{ server: McpServer; syncError?: string | null }> =>
     brainRequest('/api/v1/mcp/servers', mcpCreateResponseSchema, {

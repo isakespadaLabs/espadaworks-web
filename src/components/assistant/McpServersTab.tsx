@@ -23,12 +23,14 @@ import {
 import { useEffect, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { mcpApi, type McpPreset, type McpServer } from '@/lib/brain/mcp.client';
+import { mcpApi, type McpPreset, type McpServer, type McpServerExposure } from '@/lib/brain/mcp.client';
+import { McpServerExposureCard } from './McpServerExposureCard';
 import { McpServerForm } from './McpServerForm';
 
 interface McpServersTabProps {
   servers: McpServer[];
   presets: McpPreset[];
+  serverExposure?: McpServerExposure;
   initialPresetId?: string | null;
   onClearPresetParam?: () => void;
   encryptionConfigured: boolean;
@@ -46,6 +48,7 @@ const POLICY_LABELS: Record<McpServer['write_policy'], { label: string; tone: 'i
 export function McpServersTab({
   servers,
   presets,
+  serverExposure,
   initialPresetId,
   onClearPresetParam,
   encryptionConfigured,
@@ -124,6 +127,8 @@ export function McpServersTab({
           Conectar MCP
         </ActionButton>
       </div>
+
+      <McpServerExposureCard exposure={serverExposure} />
 
       {!encryptionConfigured && (
         <div className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
