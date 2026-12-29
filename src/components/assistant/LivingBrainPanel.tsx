@@ -1,7 +1,7 @@
 /**
  * @file LivingBrainPanel.tsx
  * @module assistant
- * @tags @tag:ui:panel @tag:flow:living-brain
+ * @tags @tag:ui:panel @tag:flow:living-brain @tag:data:assistant
  * @summary Panel de control de Cerebro Vivo: Aprobaciones Interrupt-and-Resume + historial, Working Memory editable y Memoria Episódica 0 €.
  */
 'use client';

@@ -1,0 +1,1671 @@
+{
+  "project": "espadaworks-web",
+  "updatedAt": "2026-12-29T12:53:39.117Z",
+  "summary": {
+    "totalComponents": 103,
+    "canonicalCount": 1,
+    "flowCount": 5
+  },
+  "canonicalComponents": {
+    "modal": {
+      "name": "DialogModal",
+      "type": "modal",
+      "relativePath": "src/components/ui/DialogModal.tsx",
+      "importStatement": "import { DialogModal } from '@/components/ui/DialogModal';",
+      "propsSignature": "{ open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; }",
+      "usageRule": "Envoltorio canónico de modal web para formularios de creación y edición. Respeta estrictamente las props declaradas ({ open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; }); NO pases props inexistentes como `footer`."
+    }
+  },
+  "flows": [
+    {
+      "id": "panel-de-control-de-activos-y-contexto-vivo",
+      "name": "Flujo 2 — Panel de Control de Activos y Contexto Vivo (Capa 1)",
+      "tag": "@tag:flow:panel-de-control-de-activos-y-contexto-vivo",
+      "dataTags": [
+        "@tag:data:panel"
+      ]
+    },
+    {
+      "id": "bandeja-de-analisis-de-enlaces",
+      "name": "Flujo 3 — Bandeja de Análisis de Enlaces (Capa 2)",
+      "tag": "@tag:flow:bandeja-de-analisis-de-enlaces",
+      "dataTags": [
+        "@tag:data:bandeja"
+      ]
+    },
+    {
+      "id": "revision-del-radar-24-7",
+      "name": "Flujo 4 — Revisión del Radar 24/7 (Capa 3)",
+      "tag": "@tag:flow:revision-del-radar-24-7",
+      "dataTags": [
+        "@tag:data:revision"
+      ]
+    },
+    {
+      "id": "contratacion-gestionada-y-portal-cliente",
+      "name": "Flujo 5 — Contratación Gestionada y Portal Cliente (Capa 4)",
+      "tag": "@tag:flow:contratacion-gestionada-y-portal-cliente",
+      "dataTags": [
+        "@tag:data:contratacion"
+      ]
+    },
+    {
+      "id": "feedback",
+      "name": "Feedback, Soporte y Guías de Usuario",
+      "tag": "@tag:flow:feedback",
+      "dataTags": [
+        "@tag:data:feedback"
+      ]
+    }
+  ],
+  "tags": {
+    "@tag:ui:screen": [
+      "src/app/brain/assets/page.tsx",
+      "src/app/brain/assets/[slug]/page.tsx",
+      "src/app/brain/assistant/page.tsx",
+      "src/app/brain/backlog/page.tsx",
+      "src/app/brain/clients/page.tsx",
+      "src/app/brain/inbox/page.tsx",
+      "src/app/brain/inbox/[id]/page.tsx",
+      "src/app/brain/jobs/page.tsx",
+      "src/app/brain/layout.tsx",
+      "src/app/brain/mailboxes/page.tsx",
+      "src/app/brain/page.tsx",
+      "src/app/brain/presales/page.tsx",
+      "src/app/brain/radar/page.tsx",
+      "src/app/layout.tsx",
+      "src/app/login/page.tsx",
+      "src/app/page.tsx",
+      "src/app/portal/page.tsx",
+      "src/app/preview/[token]/page.tsx",
+      "src/components/assets/AssetDetailPage.tsx",
+      "src/components/assets/AssetsListPage.tsx",
+      "src/components/auth/LoginPage.tsx",
+      "src/components/backlog/BacklogPage.tsx",
+      "src/components/clients/ClientsAdminPage.tsx",
+      "src/components/dashboard/BrainDashboardPage.tsx",
+      "src/components/inbox/AnalysisDetailPage.tsx",
+      "src/components/inbox/InboxListPage.tsx",
+      "src/components/jobs/JobsListPage.tsx",
+      "src/components/portal/PortalProjectsPage.tsx",
+      "src/components/presales/PresalesStudioPage.tsx",
+      "src/components/presales/PublicPreviewPage.tsx",
+      "src/components/public/LandingPage.tsx",
+      "src/components/radar/RadarPage.tsx"
+    ],
+    "@tag:flow:assets": [
+      "src/app/brain/assets/page.tsx",
+      "src/app/brain/assets/[slug]/page.tsx",
+      "src/components/assets/AssetCreateModal.tsx",
+      "src/components/assets/AssetsListPage.tsx"
+    ],
+    "@tag:data:assets": [
+      "src/app/brain/assets/page.tsx",
+      "src/app/brain/assets/[slug]/page.tsx",
+      "src/components/assets/AssetCreateModal.tsx",
+      "src/components/assets/AssetReposCard.tsx",
+      "src/components/assets/AssetsListPage.tsx"
+    ],
+    "@tag:flow:voice-assistant": [
+      "src/app/brain/assistant/page.tsx",
+      "src/components/assistant/AssistantPage.tsx",
+      "src/components/assistant/VoiceSettingsBar.tsx"
+    ],
+    "@tag:data:assistant": [
+      "src/app/brain/assistant/page.tsx",
+      "src/components/assistant/ApprovalsTab.tsx",
+      "src/components/assistant/AssistantMessageBubble.tsx",
+      "src/components/assistant/BackupRestoreModal.tsx",
+      "src/components/assistant/EpisodicMemoryTab.tsx",
+      "src/components/assistant/LivingBrainPanel.tsx",
+      "src/components/assistant/McpServerExposureCard.tsx",
+      "src/components/assistant/ProcessTiersTab.tsx",
+      "src/components/assistant/WorkingMemoryTab.tsx",
+      "src/lib/brain/assistant.client.ts"
+    ],
+    "@tag:flow:backlog": [
+      "src/app/brain/backlog/page.tsx",
+      "src/components/backlog/BacklogBadges.tsx",
+      "src/components/backlog/BacklogCreateModal.tsx",
+      "src/components/backlog/BacklogItemCard.tsx",
+      "src/components/backlog/BacklogPage.tsx"
+    ],
+    "@tag:data:brain_backlog": [
+      "src/app/brain/backlog/page.tsx",
+      "src/components/backlog/BacklogBadges.tsx",
+      "src/components/backlog/BacklogCreateModal.tsx",
+      "src/components/backlog/BacklogItemCard.tsx",
+      "src/components/backlog/BacklogPage.tsx"
+    ],
+    "@tag:flow:client-admin": [
+      "src/app/brain/clients/page.tsx",
+      "src/components/clients/ClientProjectAdminCard.tsx",
+      "src/components/clients/ClientsAdminPage.tsx"
+    ],
+    "@tag:data:client_projects": [
+      "src/app/brain/clients/page.tsx",
+      "src/app/portal/page.tsx",
+      "src/components/clients/ClientProjectAdminCard.tsx",
+      "src/components/portal/PortalProjectsPage.tsx"
+    ],
+    "@tag:flow:inbox": [
+      "src/app/brain/inbox/page.tsx",
+      "src/app/brain/inbox/[id]/page.tsx"
+    ],
+    "@tag:data:inbox": [
+      "src/app/brain/inbox/page.tsx",
+      "src/app/brain/inbox/[id]/page.tsx"
+    ],
+    "@tag:flow:jobs": [
+      "src/app/brain/jobs/page.tsx",
+      "src/components/jobs/JobsListPage.tsx"
+    ],
+    "@tag:data:jobs": [
+      "src/app/brain/jobs/page.tsx"
+    ],
+    "@tag:flow:core": [
+      "src/app/brain/layout.tsx",
+      "src/app/brain/page.tsx",
+      "src/app/layout.tsx",
+      "src/app/page.tsx",
+      "src/app/robots.ts",
+      "src/components/ui/ActionButton.tsx",
+      "src/components/ui/DialogModal.tsx",
+      "src/components/ui/StatusBadge.tsx",
+      "src/components/ui/SurfaceCard.tsx",
+      "src/lib/utils.ts"
+    ],
+    "@tag:data:core": [
+      "src/app/brain/layout.tsx",
+      "src/app/brain/page.tsx",
+      "src/app/layout.tsx",
+      "src/app/page.tsx",
+      "src/app/robots.ts",
+      "src/lib/utils.ts"
+    ],
+    "@tag:flow:mailbox-digest": [
+      "src/app/brain/mailboxes/page.tsx",
+      "src/components/radar/RadarMailboxesCard.tsx",
+      "src/components/radar/RadarMailboxForm.tsx",
+      "src/lib/brain/mailbox.client.ts"
+    ],
+    "@tag:data:brain_mailboxes": [
+      "src/app/brain/mailboxes/page.tsx",
+      "src/components/radar/RadarMailboxesCard.tsx",
+      "src/components/radar/RadarMailboxForm.tsx",
+      "src/lib/brain/mailbox.client.ts"
+    ],
+    "@tag:flow:presales-studio": [
+      "src/app/brain/presales/page.tsx",
+      "src/components/presales/ActiveTaskBanner.tsx",
+      "src/components/presales/PresalesInstagramForm.tsx",
+      "src/components/presales/PresalesLeadForm.tsx",
+      "src/components/presales/PresalesProposalsList.tsx",
+      "src/components/presales/PresalesStudioPage.tsx",
+      "src/components/presales/PresalesTierSelector.tsx",
+      "src/components/presales/PresalesUrlForm.tsx"
+    ],
+    "@tag:data:presales": [
+      "src/app/brain/presales/page.tsx",
+      "src/app/preview/[token]/page.tsx",
+      "src/components/presales/ActiveTaskBanner.tsx",
+      "src/components/presales/MockupPreviewFrame.tsx",
+      "src/components/presales/PresalesBudgetBox.tsx",
+      "src/components/presales/PresalesInstagramDmBox.tsx",
+      "src/components/presales/PresalesInstagramForm.tsx",
+      "src/components/presales/PresalesLeadForm.tsx",
+      "src/components/presales/PresalesProposalsList.tsx",
+      "src/components/presales/PresalesTierSelector.tsx",
+      "src/components/presales/PresalesUrlForm.tsx",
+      "src/lib/brain/presales.client.ts"
+    ],
+    "@tag:flow:radar-24-7": [
+      "src/app/brain/radar/page.tsx",
+      "src/components/radar/RadarItemCard.tsx",
+      "src/components/radar/RadarPage.tsx"
+    ],
+    "@tag:data:radar_items": [
+      "src/app/brain/radar/page.tsx",
+      "src/components/radar/RadarBadges.tsx",
+      "src/components/radar/RadarItemCard.tsx",
+      "src/components/radar/RadarPage.tsx"
+    ],
+    "@tag:flow:auth": [
+      "src/app/login/page.tsx",
+      "src/components/auth/LoginPage.tsx",
+      "src/middleware.ts"
+    ],
+    "@tag:data:auth": [
+      "src/app/login/page.tsx",
+      "src/middleware.ts"
+    ],
+    "@tag:ui:modal": [
+      "src/app/portal/layout.tsx",
+      "src/components/assets/AssetCreateModal.tsx",
+      "src/components/assistant/BackupRestoreModal.tsx",
+      "src/components/backlog/BacklogCreateModal.tsx",
+      "src/components/portal/PortalShell.tsx",
+      "src/components/shell/BrainShell.tsx",
+      "src/components/ui/DialogModal.tsx"
+    ],
+    "@tag:flow:client-portal": [
+      "src/app/portal/layout.tsx",
+      "src/app/portal/page.tsx",
+      "src/components/portal/ClientProposalCard.tsx",
+      "src/components/portal/PortalProjectsPage.tsx",
+      "src/components/portal/PortalShell.tsx"
+    ],
+    "@tag:data:profiles": [
+      "src/app/portal/layout.tsx",
+      "src/components/auth/LoginPage.tsx",
+      "src/components/portal/PortalShell.tsx",
+      "src/components/shell/BrainShell.tsx"
+    ],
+    "@tag:flow:public-presales-preview": [
+      "src/app/preview/[token]/page.tsx",
+      "src/components/presales/PublicPreviewPage.tsx"
+    ],
+    "@tag:core:module": [
+      "src/app/robots.ts",
+      "src/lib/brain/brain.http.ts",
+      "src/lib/supabase/client.ts",
+      "src/lib/supabase/server.ts",
+      "src/lib/utils.ts",
+      "src/middleware.ts"
+    ],
+    "@tag:flow:memory": [
+      "src/components/assets/AssetDetailPage.tsx"
+    ],
+    "@tag:data:asset_context_blocks": [
+      "src/components/assets/AssetDetailPage.tsx"
+    ],
+    "@tag:ui:card": [
+      "src/components/assets/AssetReposCard.tsx",
+      "src/components/assistant/McpServerExposureCard.tsx",
+      "src/components/backlog/BacklogItemCard.tsx",
+      "src/components/clients/ClientProjectAdminCard.tsx",
+      "src/components/inbox/AnalysisCriticCard.tsx",
+      "src/components/inbox/GoldenEvalCaseCard.tsx",
+      "src/components/portal/ClientProposalCard.tsx",
+      "src/components/presales/PresalesInstagramDmBox.tsx",
+      "src/components/presales/PresalesProposalEditor.tsx",
+      "src/components/presales/PresalesShareBar.tsx",
+      "src/components/radar/RadarBriefingCard.tsx",
+      "src/components/radar/RadarItemCard.tsx",
+      "src/components/radar/RadarSourcesCard.tsx",
+      "src/components/ui/SurfaceCard.tsx"
+    ],
+    "@tag:flow:asset-git-sync": [
+      "src/components/assets/AssetReposCard.tsx"
+    ],
+    "@tag:ui:component": [
+      "src/components/assistant/ApprovalsTab.tsx",
+      "src/components/assistant/AssistantMessageBubble.tsx",
+      "src/components/assistant/EpisodicMemoryTab.tsx",
+      "src/components/assistant/McpServersTab.tsx",
+      "src/components/assistant/ProcessTiersTab.tsx",
+      "src/components/assistant/SkillsTab.tsx",
+      "src/components/assistant/WorkingMemoryTab.tsx",
+      "src/components/backlog/BacklogBadges.tsx",
+      "src/components/inbox/AnalysisCorrectionForm.tsx",
+      "src/components/inbox/GoldenEvalControl.tsx",
+      "src/components/inbox/VerdictBadge.tsx",
+      "src/components/presales/ActiveTaskBanner.tsx",
+      "src/components/presales/MockupPreviewFrame.tsx",
+      "src/components/presales/PresalesBudgetBox.tsx",
+      "src/components/presales/PresalesInstagramForm.tsx",
+      "src/components/presales/PresalesLeadForm.tsx",
+      "src/components/presales/PresalesProposalsList.tsx",
+      "src/components/presales/PresalesTierSelector.tsx",
+      "src/components/presales/PresalesUrlForm.tsx",
+      "src/components/public/LeadRequestForm.tsx",
+      "src/components/radar/RadarBadges.tsx",
+      "src/components/ui/EspadaWorksLogo.tsx",
+      "src/components/ui/StatusBadge.tsx",
+      "src/components/ui/ThemeProvider.tsx"
+    ],
+    "@tag:flow:living-brain": [
+      "src/components/assistant/ApprovalsTab.tsx",
+      "src/components/assistant/BackupRestoreModal.tsx",
+      "src/components/assistant/EpisodicMemoryTab.tsx",
+      "src/components/assistant/LivingBrainPanel.tsx",
+      "src/components/assistant/ProcessTiersTab.tsx",
+      "src/components/assistant/WorkingMemoryTab.tsx",
+      "src/lib/brain/living-brain.client.ts"
+    ],
+    "@tag:flow:assistant": [
+      "src/components/assistant/AssistantMessageBubble.tsx",
+      "src/lib/brain/assistant.client.ts"
+    ],
+    "@tag:ui:panel": [
+      "src/components/assistant/AssistantPage.tsx",
+      "src/components/assistant/LivingBrainPanel.tsx",
+      "src/components/inbox/GoldenEvalsPanel.tsx",
+      "src/components/radar/RadarMailboxesCard.tsx"
+    ],
+    "@tag:data:assistant_conversations": [
+      "src/components/assistant/AssistantPage.tsx",
+      "src/components/assistant/VoiceSettingsBar.tsx"
+    ],
+    "@tag:flow:brain-mcp-server": [
+      "src/components/assistant/McpServerExposureCard.tsx"
+    ],
+    "@tag:ui:form": [
+      "src/components/assistant/McpServerForm.tsx",
+      "src/components/assistant/SkillEditorForm.tsx",
+      "src/components/radar/RadarMailboxForm.tsx"
+    ],
+    "@tag:flow:brain-mcp": [
+      "src/components/assistant/McpServerForm.tsx",
+      "src/components/assistant/McpServersTab.tsx",
+      "src/lib/brain/mcp.client.ts"
+    ],
+    "@tag:data:brain_mcp_servers": [
+      "src/components/assistant/McpServerForm.tsx",
+      "src/components/assistant/McpServersTab.tsx",
+      "src/lib/brain/mcp.client.ts"
+    ],
+    "@tag:flow:brain-skills": [
+      "src/components/assistant/SkillEditorForm.tsx",
+      "src/components/assistant/SkillsTab.tsx",
+      "src/lib/brain/skills.client.ts"
+    ],
+    "@tag:data:brain_skills": [
+      "src/components/assistant/SkillEditorForm.tsx",
+      "src/components/assistant/SkillsTab.tsx",
+      "src/lib/brain/skills.client.ts"
+    ],
+    "@tag:ui:controls": [
+      "src/components/assistant/VoiceSettingsBar.tsx"
+    ],
+    "@tag:data:client_leads": [
+      "src/components/clients/ClientsAdminPage.tsx",
+      "src/components/public/LeadRequestForm.tsx"
+    ],
+    "@tag:flow:engine-health": [
+      "src/components/dashboard/BrainDashboardPage.tsx"
+    ],
+    "@tag:data:health": [
+      "src/components/dashboard/BrainDashboardPage.tsx"
+    ],
+    "@tag:flow:url-analyzer": [
+      "src/components/inbox/AnalysisCorrectionForm.tsx",
+      "src/components/inbox/AnalysisCriticCard.tsx",
+      "src/components/inbox/AnalysisDetailPage.tsx",
+      "src/components/inbox/InboxListPage.tsx",
+      "src/components/inbox/VerdictBadge.tsx"
+    ],
+    "@tag:data:url_analyses": [
+      "src/components/inbox/AnalysisCorrectionForm.tsx",
+      "src/components/inbox/AnalysisCriticCard.tsx",
+      "src/components/inbox/AnalysisDetailPage.tsx",
+      "src/components/inbox/InboxListPage.tsx",
+      "src/components/inbox/VerdictBadge.tsx"
+    ],
+    "@tag:flow:golden-evals": [
+      "src/components/inbox/GoldenEvalCaseCard.tsx",
+      "src/components/inbox/GoldenEvalControl.tsx",
+      "src/components/inbox/GoldenEvalsPanel.tsx"
+    ],
+    "@tag:data:brain_eval_cases": [
+      "src/components/inbox/GoldenEvalCaseCard.tsx",
+      "src/components/inbox/GoldenEvalControl.tsx",
+      "src/components/inbox/GoldenEvalsPanel.tsx"
+    ],
+    "@tag:data:brain_jobs": [
+      "src/components/jobs/JobsListPage.tsx"
+    ],
+    "@tag:data:presales_proposals": [
+      "src/components/portal/ClientProposalCard.tsx",
+      "src/components/presales/PresalesProposalEditor.tsx",
+      "src/components/presales/PresalesShareBar.tsx",
+      "src/components/presales/PresalesStudioPage.tsx",
+      "src/components/presales/PublicPreviewPage.tsx"
+    ],
+    "@tag:flow:presales-mockup": [
+      "src/components/presales/MockupPreviewFrame.tsx"
+    ],
+    "@tag:flow:presales-editor": [
+      "src/components/presales/PresalesBudgetBox.tsx",
+      "src/components/presales/PresalesInstagramDmBox.tsx",
+      "src/components/presales/PresalesProposalEditor.tsx"
+    ],
+    "@tag:flow:presales-share": [
+      "src/components/presales/PresalesShareBar.tsx"
+    ],
+    "@tag:flow:public-showcase": [
+      "src/components/public/LandingPage.tsx"
+    ],
+    "@tag:data:public": [
+      "src/components/public/LandingPage.tsx"
+    ],
+    "@tag:flow:lead-intake": [
+      "src/components/public/LeadRequestForm.tsx"
+    ],
+    "@tag:flow:radar-feed": [
+      "src/components/radar/RadarBadges.tsx"
+    ],
+    "@tag:flow:radar-briefings": [
+      "src/components/radar/RadarBriefingCard.tsx"
+    ],
+    "@tag:data:radar_briefings": [
+      "src/components/radar/RadarBriefingCard.tsx"
+    ],
+    "@tag:flow:radar-sources": [
+      "src/components/radar/RadarSourcesCard.tsx"
+    ],
+    "@tag:data:radar_sources": [
+      "src/components/radar/RadarSourcesCard.tsx"
+    ],
+    "@tag:flow:brain-navigation": [
+      "src/components/shell/BrainShell.tsx"
+    ],
+    "@tag:ui:button": [
+      "src/components/ui/ActionButton.tsx",
+      "src/components/ui/ThemeToggleButton.tsx"
+    ],
+    "@tag:data:ui": [
+      "src/components/ui/ActionButton.tsx",
+      "src/components/ui/DialogModal.tsx",
+      "src/components/ui/EspadaWorksLogo.tsx",
+      "src/components/ui/StatusBadge.tsx",
+      "src/components/ui/SurfaceCard.tsx"
+    ],
+    "@tag:flow:brand": [
+      "src/components/ui/EspadaWorksLogo.tsx"
+    ],
+    "@tag:flow:theme": [
+      "src/components/ui/ThemeProvider.tsx",
+      "src/components/ui/ThemeToggleButton.tsx"
+    ],
+    "@tag:data:preferences": [
+      "src/components/ui/ThemeProvider.tsx",
+      "src/components/ui/ThemeToggleButton.tsx"
+    ],
+    "@tag:api:client": [
+      "src/lib/brain/assistant.client.ts",
+      "src/lib/brain/brain.client.ts",
+      "src/lib/brain/evals.client.ts",
+      "src/lib/brain/living-brain.client.ts",
+      "src/lib/brain/mailbox.client.ts",
+      "src/lib/brain/mcp.client.ts",
+      "src/lib/brain/portal.client.ts",
+      "src/lib/brain/presales.client.ts",
+      "src/lib/brain/skills.client.ts"
+    ],
+    "@tag:flow:brain": [
+      "src/lib/brain/brain.client.ts",
+      "src/lib/brain/brain.http.ts",
+      "src/lib/brain/brain.schemas.ts"
+    ],
+    "@tag:data:brain": [
+      "src/lib/brain/brain.client.ts",
+      "src/lib/brain/brain.http.ts",
+      "src/lib/brain/brain.schemas.ts"
+    ],
+    "@tag:api:schema": [
+      "src/lib/brain/brain.schemas.ts"
+    ],
+    "@tag:flow:evals": [
+      "src/lib/brain/evals.client.ts"
+    ],
+    "@tag:data:evals": [
+      "src/lib/brain/evals.client.ts"
+    ],
+    "@tag:data:living-brain": [
+      "src/lib/brain/living-brain.client.ts"
+    ],
+    "@tag:flow:portal": [
+      "src/lib/brain/portal.client.ts"
+    ],
+    "@tag:data:portal": [
+      "src/lib/brain/portal.client.ts"
+    ],
+    "@tag:flow:presales": [
+      "src/lib/brain/presales.client.ts"
+    ],
+    "@tag:flow:supabase": [
+      "src/lib/supabase/client.ts",
+      "src/lib/supabase/server.ts"
+    ],
+    "@tag:data:supabase": [
+      "src/lib/supabase/client.ts",
+      "src/lib/supabase/server.ts"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/app/brain/assets/page.tsx",
+      "module": "assets",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:assets",
+        "@tag:data:assets"
+      ],
+      "summary": "Componente de assets (page.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/assets/[slug]/page.tsx",
+      "module": "assets",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:assets",
+        "@tag:data:assets"
+      ],
+      "summary": "Componente de assets (page.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/assistant/page.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:voice-assistant",
+        "@tag:data:assistant"
+      ],
+      "summary": "Ruta privada /brain/assistant para historial de Telegram Voz y chat directo con Brain.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/backlog/page.tsx",
+      "module": "app-brain-backlog",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Ruta privada /brain/backlog de la Bandeja de Decisiones.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/clients/page.tsx",
+      "module": "app-brain-clients",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:client-admin",
+        "@tag:data:client_projects"
+      ],
+      "summary": "Ruta privada /brain/clients de administración de leads y proyectos del Portal Cliente.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/inbox/page.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:inbox",
+        "@tag:data:inbox"
+      ],
+      "summary": "Componente de inbox (page.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/inbox/[id]/page.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:inbox",
+        "@tag:data:inbox"
+      ],
+      "summary": "Componente de inbox (page.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/jobs/page.tsx",
+      "module": "jobs",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:jobs",
+        "@tag:data:jobs"
+      ],
+      "summary": "Componente de jobs (page.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/layout.tsx",
+      "module": "core",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:core",
+        "@tag:data:core"
+      ],
+      "summary": "Componente core (layout.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/mailboxes/page.tsx",
+      "module": "mailboxes",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:mailbox-digest",
+        "@tag:data:brain_mailboxes"
+      ],
+      "summary": "Página dedicada de buzones IMAP autoservicio (accesible tanto en Founder Edition como en Client Edition).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/page.tsx",
+      "module": "core",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:core",
+        "@tag:data:core"
+      ],
+      "summary": "Componente core (page.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/presales/page.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:presales-studio",
+        "@tag:data:presales"
+      ],
+      "summary": "Ruta privada /brain/presales para estimaciones pre-venta IA y maquetas visuales.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/brain/radar/page.tsx",
+      "module": "app-brain-radar",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:radar-24-7",
+        "@tag:data:radar_items"
+      ],
+      "summary": "Ruta privada /brain/radar del Radar Autónomo 24/7.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/layout.tsx",
+      "module": "app",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:core",
+        "@tag:data:core"
+      ],
+      "summary": "Componente core (layout.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/login/page.tsx",
+      "module": "auth",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:auth",
+        "@tag:data:auth"
+      ],
+      "summary": "Componente de auth (page.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/page.tsx",
+      "module": "app",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:core",
+        "@tag:data:core"
+      ],
+      "summary": "Componente core (page.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/portal/layout.tsx",
+      "module": "app-portal",
+      "tags": [
+        "@tag:ui:modal",
+        "@tag:flow:client-portal",
+        "@tag:data:profiles"
+      ],
+      "summary": "Layout protegido SSR para /portal/",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/portal/page.tsx",
+      "module": "app-portal",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:client-portal",
+        "@tag:data:client_projects"
+      ],
+      "summary": "Ruta /portal que muestra los proyectos asignados al cliente autenticado.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/preview/[token]/page.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:public-presales-preview",
+        "@tag:data:presales"
+      ],
+      "summary": "Ruta pública compartible /preview/[token] para enseñar propuestas y maquetas sin login.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/robots.ts",
+      "module": "app",
+      "tags": [
+        "@tag:core:module",
+        "@tag:flow:core",
+        "@tag:data:core"
+      ],
+      "summary": "Módulo core (robots.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assets/AssetCreateModal.tsx",
+      "module": "assets",
+      "tags": [
+        "@tag:ui:modal",
+        "@tag:flow:assets",
+        "@tag:data:assets"
+      ],
+      "summary": "Modal canónico para registrar un nuevo activo editable en la Memoria Viva.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assets/AssetDetailPage.tsx",
+      "module": "assets",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:memory",
+        "@tag:data:asset_context_blocks"
+      ],
+      "summary": "Editor de bloques Core/Archival, sensibilidad, lecciones (Regla de Tres) y vista previa del Context Pack.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assets/AssetReposCard.tsx",
+      "module": "assets",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:asset-git-sync",
+        "@tag:data:assets"
+      ],
+      "summary": "Gestor de repositorios Git vinculados a un activo y sincronización determinista [AUTO-GIT] a 0 €.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assets/AssetsListPage.tsx",
+      "module": "assets",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:assets",
+        "@tag:data:assets"
+      ],
+      "summary": "Vista de portfolio dinámico de activos conectados a la Memoria Viva de labs-brain.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/ApprovalsTab.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:living-brain",
+        "@tag:data:assistant"
+      ],
+      "summary": "Pestaña de aprobaciones Interrupt-and-Resume e historial de acciones del Cerebro Vivo.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/AssistantMessageBubble.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:assistant",
+        "@tag:data:assistant"
+      ],
+      "summary": "Componente de assistant (AssistantMessageBubble.tsx)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/AssistantPage.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:panel",
+        "@tag:flow:voice-assistant",
+        "@tag:data:assistant_conversations"
+      ],
+      "summary": "Historial persistente de conversaciones de voz/Telegram y chat directo con Labs Brain.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/BackupRestoreModal.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:modal",
+        "@tag:flow:living-brain",
+        "@tag:data:assistant"
+      ],
+      "summary": "Modal seguro de 2 pasos (verificación SHA-256 + simulación dry_run -> confirmación explícita) para restaurar un backup JSON de la Memoria Viva.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/EpisodicMemoryTab.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:living-brain",
+        "@tag:data:assistant"
+      ],
+      "summary": "Pestaña de Memoria Episódica (pgvector 0 €) con borrado individual y disparo manual de reflexión.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/LivingBrainPanel.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:panel",
+        "@tag:flow:living-brain",
+        "@tag:data:assistant"
+      ],
+      "summary": "Panel de control de Cerebro Vivo: Aprobaciones Interrupt-and-Resume + historial, Working Memory editable y Memoria Episódica 0 €.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/McpServerExposureCard.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:brain-mcp-server",
+        "@tag:data:assistant"
+      ],
+      "summary": "Tarjeta plegable con estado y configuración lista para copiar del Servidor MCP propio (/mcp) para Antigravity, Venom, Claude y Cursor.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/McpServerForm.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:form",
+        "@tag:flow:brain-mcp",
+        "@tag:data:brain_mcp_servers"
+      ],
+      "summary": "Formulario autoservicio para conectar o editar un servidor MCP remoto con presets, cifrado AES-256-GCM y política HITL.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/McpServersTab.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:brain-mcp",
+        "@tag:data:brain_mcp_servers"
+      ],
+      "summary": "Pestaña autoservicio de servidores MCP dinámicos en /brain/assistant con sincronización, inspector de herramientas y políticas HITL.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/ProcessTiersTab.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:living-brain",
+        "@tag:data:assistant"
+      ],
+      "summary": "Pestaña visual en /brain/assistant para gestionar los Tiers dinámicos (C/B/A) por proceso del Brain y por rol de Venom.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/SkillEditorForm.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:form",
+        "@tag:flow:brain-skills",
+        "@tag:data:brain_skills"
+      ],
+      "summary": "Formulario para crear o editar una skill declarativa en Markdown con control de sensibilidad y HITL.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/SkillsTab.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:brain-skills",
+        "@tag:data:brain_skills"
+      ],
+      "summary": "Pestaña de gestión de Skills Declarativas (brain_skills) en /brain/assistant con filtros, edición e importar/exportar Packs JSON.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/VoiceSettingsBar.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:controls",
+        "@tag:flow:voice-assistant",
+        "@tag:data:assistant_conversations"
+      ],
+      "summary": "Barra de configuración de voz neural (modo, voz española, velocidad y prueba en navegador).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/assistant/WorkingMemoryTab.tsx",
+      "module": "assistant",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:living-brain",
+        "@tag:data:assistant"
+      ],
+      "summary": "Editor de Working Memory viva con protección de borradores sin guardar y creación de nuevas secciones.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/auth/LoginPage.tsx",
+      "module": "auth",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:auth",
+        "@tag:data:profiles"
+      ],
+      "summary": "Acceso y registro de clientes (rol client por trigger) y acceso owner con Supabase Auth.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/backlog/BacklogBadges.tsx",
+      "module": "backlog",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Insignias de estado, tipo y prioridad para las propuestas del Backlog de Decisiones.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/backlog/BacklogCreateModal.tsx",
+      "module": "backlog",
+      "tags": [
+        "@tag:ui:modal",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Modal para añadir manualmente una idea, mejora o tarea al Backlog de Decisiones.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/backlog/BacklogItemCard.tsx",
+      "module": "backlog",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Tarjeta interactiva de propuesta del Backlog con transiciones, descarte con lección opcional y Comanda Venom.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/backlog/BacklogPage.tsx",
+      "module": "backlog",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Bandeja de Decisiones / Backlog de Isakespada Labs con pestañas por estado y puente de comandas para Venom.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/clients/ClientProjectAdminCard.tsx",
+      "module": "clients",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:client-admin",
+        "@tag:data:client_projects"
+      ],
+      "summary": "Ficha comercial ligera de un cliente contratado: servicio, estado, enlace a su instancia Venom HQ y accesos.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/clients/ClientsAdminPage.tsx",
+      "module": "clients",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:client-admin",
+        "@tag:data:client_leads"
+      ],
+      "summary": "Gestor Owner de solicitudes comerciales y fichas de clientes contratados (sin duplicar Venom HQ).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/dashboard/BrainDashboardPage.tsx",
+      "module": "dashboard",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:engine-health",
+        "@tag:data:health"
+      ],
+      "summary": "Panel principal de salud del motor labs-brain, worker, presupuesto Free-First y proveedores.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/inbox/AnalysisCorrectionForm.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:url-analyzer",
+        "@tag:data:url_analyses"
+      ],
+      "summary": "Formulario de corrección de veredicto y activos impactados en /brain/inbox/[id] (sincroniza brain_lessons y Golden Eval).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/inbox/AnalysisCriticCard.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:url-analyzer",
+        "@tag:data:url_analyses"
+      ],
+      "summary": "Tarjeta lateral del Abogado del Diablo (auditoría crítica de un análisis).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/inbox/AnalysisDetailPage.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:url-analyzer",
+        "@tag:data:url_analyses"
+      ],
+      "summary": "Ficha detallada de veredicto con evidencia citada, Abogado del Diablo y feedback opcional en 1 clic.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/inbox/GoldenEvalCaseCard.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:golden-evals",
+        "@tag:data:brain_eval_cases"
+      ],
+      "summary": "Tarjeta individual de un caso Golden Eval con edición de veredicto, activos esperados, archivado y vigencia.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/inbox/GoldenEvalControl.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:golden-evals",
+        "@tag:data:brain_eval_cases"
+      ],
+      "summary": "Control de 3 estados y 4 acciones para Golden Eval en la ficha de análisis (no marcado, marcado activo, marcado deprecado).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/inbox/GoldenEvalsPanel.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:panel",
+        "@tag:flow:golden-evals",
+        "@tag:data:brain_eval_cases"
+      ],
+      "summary": "Banco de pruebas Golden Evals dentro de /brain/inbox: ejecuta exámenes contra Tiers o modelos concretos y gestiona vigencia.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/inbox/InboxListPage.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:url-analyzer",
+        "@tag:data:url_analyses"
+      ],
+      "summary": "Bandeja /brain/inbox para enviar enlaces, filtrar veredictos y revisar análisis bajo demanda.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/inbox/VerdictBadge.tsx",
+      "module": "inbox",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:url-analyzer",
+        "@tag:data:url_analyses"
+      ],
+      "summary": "Insignias semánticas de veredicto y calidad de extracción para análisis de enlaces.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/jobs/JobsListPage.tsx",
+      "module": "jobs",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:jobs",
+        "@tag:data:brain_jobs"
+      ],
+      "summary": "Monitor de la cola persistente brain_jobs con disparo de prueba E2E (system.ping).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/portal/ClientProposalCard.tsx",
+      "module": "portal",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:client-portal",
+        "@tag:data:presales_proposals"
+      ],
+      "summary": "Tarjeta de propuesta pre-venta publicada en /portal con estimación y maqueta visual interactiva.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/portal/PortalProjectsPage.tsx",
+      "module": "portal",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:client-portal",
+        "@tag:data:client_projects"
+      ],
+      "summary": "Hub del cliente: seguimiento en vivo de sus solicitudes y acceso directo a sus servicios contratados (Venom HQ).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/portal/PortalShell.tsx",
+      "module": "portal",
+      "tags": [
+        "@tag:ui:modal",
+        "@tag:flow:client-portal",
+        "@tag:data:profiles"
+      ],
+      "summary": "Shell privado aislado del Portal de Clientes Venom (sin exposición de /brain ni motor interno).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/ActiveTaskBanner.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:presales-studio",
+        "@tag:data:presales"
+      ],
+      "summary": "Barra visible en vivo para tareas largas de pre-venta IA con botón STOP real (aborta el LLM en el servidor).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/MockupPreviewFrame.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:presales-mockup",
+        "@tag:data:presales"
+      ],
+      "summary": "Visor sandboxed con selector Escritorio/Móvil y pantalla completa para maquetas visuales sin funcionalidad.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesBudgetBox.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:presales-editor",
+        "@tag:data:presales"
+      ],
+      "summary": "Caja editable de rango económico privado/publicable en el editor de propuestas.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesInstagramDmBox.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:presales-editor",
+        "@tag:data:presales"
+      ],
+      "summary": "Tarjeta Owner para copiar en 1 clic el borrador de DM de Instagram con el enlace /preview inyectado.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesInstagramForm.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:presales-studio",
+        "@tag:data:presales"
+      ],
+      "summary": "Formulario híbrido de prospección Instagram (Vía A: capturas Vision 0 € + Vía B:",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesLeadForm.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:presales-studio",
+        "@tag:data:presales"
+      ],
+      "summary": "Formulario \"Desde solicitud\" para generar estimación de alcance desde un lead existente.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesProposalEditor.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:presales-editor",
+        "@tag:data:presales_proposals"
+      ],
+      "summary": "Editor Owner de estimación pre-venta, rango económico privado/publicable y generador de maqueta visual.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesProposalsList.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:presales-studio",
+        "@tag:data:presales"
+      ],
+      "summary": "Listado lateral de propuestas generadas en Pre-venta IA.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesShareBar.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:presales-share",
+        "@tag:data:presales_proposals"
+      ],
+      "summary": "Barra Owner para crear, copiar para WhatsApp, abrir y revocar enlaces de presentación /preview/[token].",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesStudioPage.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:presales-studio",
+        "@tag:data:presales_proposals"
+      ],
+      "summary": "Estudio Owner de Pre-venta IA: genera estimaciones con rango privado y maquetas visuales sin funcionalidad.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesTierSelector.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:presales-studio",
+        "@tag:data:presales"
+      ],
+      "summary": "Selector compacto de Tier IA (C Económico / B Pro / A Hardcore) con coste orientativo y hueco Tier S (Venom).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PresalesUrlForm.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:presales-studio",
+        "@tag:data:presales"
+      ],
+      "summary": "Formulario \"Desde URL\" para auditar una web existente y generar propuesta + prototipo.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/presales/PublicPreviewPage.tsx",
+      "module": "presales",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:public-presales-preview",
+        "@tag:data:presales_proposals"
+      ],
+      "summary": "Vista compartible sin login (/preview/[token]) para presentar rediseños y maquetas interactivas por WhatsApp.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/public/LandingPage.tsx",
+      "module": "public",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:public-showcase",
+        "@tag:data:public"
+      ],
+      "summary": "Escaparate comercial de Isakespada Labs, servicio gestionado Venom, productos del laboratorio y solicitud de acceso.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/public/LeadRequestForm.tsx",
+      "module": "public",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:lead-intake",
+        "@tag:data:client_leads"
+      ],
+      "summary": "Formulario autenticado de solicitud de acceso a Venom con email bloqueado al usuario registrado.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/radar/RadarBadges.tsx",
+      "module": "radar",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:radar-feed",
+        "@tag:data:radar_items"
+      ],
+      "summary": "Insignias de relevancia, acción recomendada y canal para los elementos del Radar 24/7.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/radar/RadarBriefingCard.tsx",
+      "module": "radar",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:radar-briefings",
+        "@tag:data:radar_briefings"
+      ],
+      "summary": "Tarjeta del último briefing diario del Radar con historial colapsable y disparo manual.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/radar/RadarItemCard.tsx",
+      "module": "radar",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:radar-24-7",
+        "@tag:data:radar_items"
+      ],
+      "summary": "Tarjeta individual de señal del Radar con acciones de fuente, profundización, reanálisis y backlog.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/radar/RadarMailboxesCard.tsx",
+      "module": "radar",
+      "tags": [
+        "@tag:ui:panel",
+        "@tag:flow:mailbox-digest",
+        "@tag:data:brain_mailboxes"
+      ],
+      "summary": "Gestión autoservicio multi-buzón IMAP en /brain/radar con pruebas de conexión y resumen privado bajo demanda.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/radar/RadarMailboxForm.tsx",
+      "module": "radar",
+      "tags": [
+        "@tag:ui:form",
+        "@tag:flow:mailbox-digest",
+        "@tag:data:brain_mailboxes"
+      ],
+      "summary": "Formulario autoservicio para añadir o editar un buzón IMAP con presets (Gmail, Outlook, iCloud, Zoho, IMAP propio).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/radar/RadarPage.tsx",
+      "module": "radar",
+      "tags": [
+        "@tag:ui:screen",
+        "@tag:flow:radar-24-7",
+        "@tag:data:radar_items"
+      ],
+      "summary": "Panel principal del Radar Autónomo 24/7 con briefings, feed filtrado y gestión de fuentes.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/radar/RadarSourcesCard.tsx",
+      "module": "radar",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:radar-sources",
+        "@tag:data:radar_sources"
+      ],
+      "summary": "Gestión CRUD de fuentes del Radar (RSS, GitHub Releases) y simulador manual de newsletters.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/shell/BrainShell.tsx",
+      "module": "shell",
+      "tags": [
+        "@tag:ui:modal",
+        "@tag:flow:brain-navigation",
+        "@tag:data:profiles"
+      ],
+      "summary": "Shell privado de navegación para /brain adaptable a Founder Edition y Client Edition (Anillo 3).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/ui/ActionButton.tsx",
+      "module": "ui",
+      "tags": [
+        "@tag:ui:button",
+        "@tag:flow:core",
+        "@tag:data:ui"
+      ],
+      "summary": "Botón canónico con variantes y estado de carga para acciones web.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/ui/DialogModal.tsx",
+      "module": "ui",
+      "tags": [
+        "@tag:ui:modal",
+        "@tag:flow:core",
+        "@tag:data:ui"
+      ],
+      "summary": "Envoltorio canónico de modal web para formularios de creación y edición.",
+      "isCanonical": true
+    },
+    {
+      "path": "src/components/ui/EspadaWorksLogo.tsx",
+      "module": "ui",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:brand",
+        "@tag:data:ui"
+      ],
+      "summary": "Emblema oficial de EspadaWorks (cerebro + espada vertical) adaptado automáticamente a Modo Día y Modo Noche.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/ui/StatusBadge.tsx",
+      "module": "ui",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:core",
+        "@tag:data:ui"
+      ],
+      "summary": "Insignia semántica de estado para activos, jobs, memoria y salud.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/ui/SurfaceCard.tsx",
+      "module": "ui",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:core",
+        "@tag:data:ui"
+      ],
+      "summary": "Tarjeta canónica de superficie para vistas públicas y panel /brain.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/ui/ThemeProvider.tsx",
+      "module": "ui",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:theme",
+        "@tag:data:preferences"
+      ],
+      "summary": "Proveedor de tema Modo Noche / Modo Día basado en next-themes.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/ui/ThemeToggleButton.tsx",
+      "module": "ui",
+      "tags": [
+        "@tag:ui:button",
+        "@tag:flow:theme",
+        "@tag:data:preferences"
+      ],
+      "summary": "Botón canónico de cambio entre modo noche y modo día.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/assistant.client.ts",
+      "module": "assistant",
+      "tags": [
+        "@tag:api:client",
+        "@tag:flow:assistant",
+        "@tag:data:assistant"
+      ],
+      "summary": "Módulo de assistant (assistant.client.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/brain.client.ts",
+      "module": "brain",
+      "tags": [
+        "@tag:api:client",
+        "@tag:flow:brain",
+        "@tag:data:brain"
+      ],
+      "summary": "Módulo de brain (brain.client.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/brain.http.ts",
+      "module": "brain",
+      "tags": [
+        "@tag:core:module",
+        "@tag:flow:brain",
+        "@tag:data:brain"
+      ],
+      "summary": "Módulo de brain (brain.http.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/brain.schemas.ts",
+      "module": "brain",
+      "tags": [
+        "@tag:api:schema",
+        "@tag:flow:brain",
+        "@tag:data:brain"
+      ],
+      "summary": "Módulo de brain (brain.schemas.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/evals.client.ts",
+      "module": "evals",
+      "tags": [
+        "@tag:api:client",
+        "@tag:flow:evals",
+        "@tag:data:evals"
+      ],
+      "summary": "Módulo de evals (evals.client.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/living-brain.client.ts",
+      "module": "living-brain",
+      "tags": [
+        "@tag:api:client",
+        "@tag:flow:living-brain",
+        "@tag:data:living-brain"
+      ],
+      "summary": "Módulo de living-brain (living-brain.client.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/mailbox.client.ts",
+      "module": "radar",
+      "tags": [
+        "@tag:api:client",
+        "@tag:flow:mailbox-digest",
+        "@tag:data:brain_mailboxes"
+      ],
+      "summary": "Cliente HTTP y esquemas Zod para gestión autoservicio de buzones IMAP cifrados y resúmenes privados.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/mcp.client.ts",
+      "module": "assistant",
+      "tags": [
+        "@tag:api:client",
+        "@tag:flow:brain-mcp",
+        "@tag:data:brain_mcp_servers"
+      ],
+      "summary": "Cliente HTTP y esquemas Zod para el Cliente MCP Dinámico (brain_mcp_servers) con Tool Search y cifrado AES-256-GCM.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/portal.client.ts",
+      "module": "portal",
+      "tags": [
+        "@tag:api:client",
+        "@tag:flow:portal",
+        "@tag:data:portal"
+      ],
+      "summary": "Módulo de portal (portal.client.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/presales.client.ts",
+      "module": "presales",
+      "tags": [
+        "@tag:api:client",
+        "@tag:flow:presales",
+        "@tag:data:presales"
+      ],
+      "summary": "Módulo de presales (presales.client.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/skills.client.ts",
+      "module": "assistant",
+      "tags": [
+        "@tag:api:client",
+        "@tag:flow:brain-skills",
+        "@tag:data:brain_skills"
+      ],
+      "summary": "Cliente HTTP y esquemas Zod para el Motor de Skills Declarativas (brain_skills) y packs JSON portables.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/supabase/client.ts",
+      "module": "supabase",
+      "tags": [
+        "@tag:core:module",
+        "@tag:flow:supabase",
+        "@tag:data:supabase"
+      ],
+      "summary": "Módulo de supabase (client.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/supabase/server.ts",
+      "module": "supabase",
+      "tags": [
+        "@tag:core:module",
+        "@tag:flow:supabase",
+        "@tag:data:supabase"
+      ],
+      "summary": "Módulo de supabase (server.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "module": "core",
+      "tags": [
+        "@tag:core:module",
+        "@tag:flow:core",
+        "@tag:data:core"
+      ],
+      "summary": "Módulo core (utils.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/middleware.ts",
+      "module": "auth",
+      "tags": [
+        "@tag:core:module",
+        "@tag:flow:auth",
+        "@tag:data:auth"
+      ],
+      "summary": "Módulo de auth (middleware.ts)",
+      "isCanonical": false
+    }
+  ]
+}

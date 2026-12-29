@@ -1,3 +1,10 @@
+/**
+ * @file brain.client.ts
+ * @module brain
+ * @tags @tag:api:client @tag:flow:brain @tag:data:brain
+ * @summary Módulo de brain (brain.client.ts)
+ */
+
 import { z } from 'zod';
 import { brainRequest } from './brain.http';
 import {

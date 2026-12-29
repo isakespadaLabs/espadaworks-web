@@ -1,3 +1,10 @@
+/**
+ * @file page.tsx
+ * @module auth
+ * @tags @tag:ui:screen @tag:flow:auth @tag:data:auth
+ * @summary Componente de auth (page.tsx)
+ */
+
 import { Suspense } from 'react';
 import { LoginPage } from '@/components/auth/LoginPage';
 

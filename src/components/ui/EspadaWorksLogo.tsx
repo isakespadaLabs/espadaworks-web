@@ -1,7 +1,7 @@
 /**
  * @file EspadaWorksLogo.tsx
  * @module ui
- * @tags @tag:ui:component @tag:flow:brand
+ * @tags @tag:ui:component @tag:flow:brand @tag:data:ui
  * @summary Emblema oficial de EspadaWorks (cerebro + espada vertical) adaptado automáticamente a Modo Día y Modo Noche.
  */
 

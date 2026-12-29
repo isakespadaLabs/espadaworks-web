@@ -1,7 +1,7 @@
 /**
  * @file EpisodicMemoryTab.tsx
  * @module assistant
- * @tags @tag:ui:component @tag:flow:living-brain
+ * @tags @tag:ui:component @tag:flow:living-brain @tag:data:assistant
  * @summary Pestaña de Memoria Episódica (pgvector 0 €) con borrado individual y disparo manual de reflexión.
  */
 'use client';

@@ -1,7 +1,7 @@
 /**
  * @file ActiveTaskBanner.tsx
  * @module presales
- * @tags @tag:ui:component @tag:flow:presales-studio
+ * @tags @tag:ui:component @tag:flow:presales-studio @tag:data:presales
  * @summary Barra visible en vivo para tareas largas de pre-venta IA con botón STOP real (aborta el LLM en el servidor).
  */
 'use client';

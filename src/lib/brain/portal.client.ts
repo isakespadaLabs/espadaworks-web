@@ -1,3 +1,10 @@
+/**
+ * @file portal.client.ts
+ * @module portal
+ * @tags @tag:api:client @tag:flow:portal @tag:data:portal
+ * @summary Módulo de portal (portal.client.ts)
+ */
+
 import { z } from 'zod';
 import { brainRequest } from './brain.http';
 import {

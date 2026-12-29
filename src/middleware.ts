@@ -1,3 +1,10 @@
+/**
+ * @file middleware.ts
+ * @module auth
+ * @tags @tag:core:module @tag:flow:auth @tag:data:auth
+ * @summary Módulo de auth (middleware.ts)
+ */
+
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 

@@ -1,6 +1,13 @@
 /**
  * @file AssistantMessageBubble.tsx
  * @module assistant
+ * @tags @tag:ui:component @tag:flow:assistant @tag:data:assistant
+ * @summary Componente de assistant (AssistantMessageBubble.tsx)
+ */
+
+/**
+ * @file AssistantMessageBubble.tsx
+ * @module assistant
  * @summary Burbuja de mensaje del chat con Cerebro Vivo: muestra trazas, opciones dinámicas y Reply.
  */
 'use client';

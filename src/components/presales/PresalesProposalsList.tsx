@@ -1,7 +1,7 @@
 /**
  * @file PresalesProposalsList.tsx
  * @module presales
- * @tags @tag:ui:component @tag:flow:presales-studio
+ * @tags @tag:ui:component @tag:flow:presales-studio @tag:data:presales
  * @summary Listado lateral de propuestas generadas en Pre-venta IA.
  */
 'use client';

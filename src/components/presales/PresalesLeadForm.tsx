@@ -1,7 +1,7 @@
 /**
  * @file PresalesLeadForm.tsx
  * @module presales
- * @tags @tag:ui:component @tag:flow:presales-studio
+ * @tags @tag:ui:component @tag:flow:presales-studio @tag:data:presales
  * @summary Formulario "Desde solicitud" para generar estimación de alcance desde un lead existente.
  */
 'use client';

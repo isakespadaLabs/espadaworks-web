@@ -1,7 +1,7 @@
 /**
  * @file page.tsx
  * @module presales
- * @tags @tag:route:public-preview @tag:flow:public-presales-preview
+ * @tags @tag:ui:screen @tag:flow:public-presales-preview @tag:data:presales
  * @summary Ruta pública compartible /preview/[token] para enseñar propuestas y maquetas sin login.
  */
 import { PublicPreviewPage } from '@/components/presales/PublicPreviewPage';

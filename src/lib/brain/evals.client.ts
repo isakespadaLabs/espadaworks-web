@@ -1,3 +1,10 @@
+/**
+ * @file evals.client.ts
+ * @module evals
+ * @tags @tag:api:client @tag:flow:evals @tag:data:evals
+ * @summary Módulo de evals (evals.client.ts)
+ */
+
 import { z } from 'zod';
 import { brainRequest } from './brain.http';
 import { urlVerdictCodeSchema, type UrlVerdictCode } from './brain.schemas';

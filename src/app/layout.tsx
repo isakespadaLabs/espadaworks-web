@@ -1,3 +1,10 @@
+/**
+ * @file layout.tsx
+ * @module app
+ * @tags @tag:ui:screen @tag:flow:core @tag:data:core
+ * @summary Componente core (layout.tsx)
+ */
+
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';

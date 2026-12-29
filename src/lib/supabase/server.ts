@@ -1,3 +1,10 @@
+/**
+ * @file server.ts
+ * @module supabase
+ * @tags @tag:core:module @tag:flow:supabase @tag:data:supabase
+ * @summary Módulo de supabase (server.ts)
+ */
+
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 

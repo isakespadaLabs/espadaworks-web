@@ -1,7 +1,7 @@
 /**
  * @file ApprovalsTab.tsx
  * @module assistant
- * @tags @tag:ui:component @tag:flow:living-brain
+ * @tags @tag:ui:component @tag:flow:living-brain @tag:data:assistant
  * @summary Pestaña de aprobaciones Interrupt-and-Resume e historial de acciones del Cerebro Vivo.
  */
 'use client';

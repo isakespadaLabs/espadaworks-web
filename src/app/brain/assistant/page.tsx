@@ -1,7 +1,7 @@
 /**
  * @file page.tsx
  * @module assistant
- * @tags @tag:route:brain-assistant @tag:flow:voice-assistant
+ * @tags @tag:ui:screen @tag:flow:voice-assistant @tag:data:assistant
  * @summary Ruta privada /brain/assistant para historial de Telegram Voz y chat directo con Brain.
  */
 import { Suspense } from 'react';

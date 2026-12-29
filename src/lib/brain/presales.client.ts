@@ -1,3 +1,10 @@
+/**
+ * @file presales.client.ts
+ * @module presales
+ * @tags @tag:api:client @tag:flow:presales @tag:data:presales
+ * @summary Módulo de presales (presales.client.ts)
+ */
+
 import { z } from 'zod';
 import { brainRequest, getBrainBaseUrl } from './brain.http';
 import { clientLeadSchema, type ClientLead } from './brain.schemas';

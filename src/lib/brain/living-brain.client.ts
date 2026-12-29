@@ -1,3 +1,10 @@
+/**
+ * @file living-brain.client.ts
+ * @module living-brain
+ * @tags @tag:api:client @tag:flow:living-brain @tag:data:living-brain
+ * @summary Módulo de living-brain (living-brain.client.ts)
+ */
+
 import { z } from 'zod';
 import { brainRequest } from './brain.http';
 

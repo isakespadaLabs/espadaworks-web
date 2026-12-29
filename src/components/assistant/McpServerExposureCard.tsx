@@ -1,7 +1,7 @@
 /**
  * @file McpServerExposureCard.tsx
  * @module assistant
- * @tags @tag:ui:card @tag:flow:brain-mcp-server
+ * @tags @tag:ui:card @tag:flow:brain-mcp-server @tag:data:assistant
  * @summary Tarjeta plegable con estado y configuración lista para copiar del Servidor MCP propio (/mcp) para Antigravity, Venom, Claude y Cursor.
  */
 'use client';

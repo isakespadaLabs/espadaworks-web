@@ -1,7 +1,7 @@
 /**
  * @file WorkingMemoryTab.tsx
  * @module assistant
- * @tags @tag:ui:component @tag:flow:living-brain
+ * @tags @tag:ui:component @tag:flow:living-brain @tag:data:assistant
  * @summary Editor de Working Memory viva con protección de borradores sin guardar y creación de nuevas secciones.
  */
 'use client';

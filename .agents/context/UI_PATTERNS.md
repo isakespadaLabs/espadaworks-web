@@ -96,3 +96,13 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/presales/PresalesStudioPage.tsx` (`@tag:ui:screen`) — Estudio privado `/brain/presales` con 3 entradas (**Web**, **Instagram** y **Solicitud**), estado de capacidades Apify, recuperación tras `F5` seleccionando la propuesta creada y Tier inicial sincronizado con `brain_process_tiers`.
    - `src/components/presales/PublicPreviewPage.tsx` (`@tag:ui:screen`) — Presentación pública sin login `/preview/[token]` con maqueta interactiva, auditoría/alcance y CTA comercial.
    - `src/components/portal/ClientProposalCard.tsx` (`@tag:ui:card`) — Tarjeta de propuesta y maqueta interactiva publicada dentro de `/portal`.
+
+## 🏛️ Componentes Canónicos Detectados por La Churrería
+
+> Actualizado automáticamente por el Arquitecto de La Churrería.
+
+### DialogModal (`@tag:ui:modal`)
+- **Importación:** `import { DialogModal } from '@/components/ui/DialogModal';`
+- **Props:** `{ open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; }`
+- **Regla Mandatoria:** Envoltorio canónico de modal web para formularios de creación y edición. Respeta estrictamente las props declaradas ({ open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; }); NO pases props inexistentes como `footer`.
+

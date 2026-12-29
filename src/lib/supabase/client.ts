@@ -1,3 +1,10 @@
+/**
+ * @file client.ts
+ * @module supabase
+ * @tags @tag:core:module @tag:flow:supabase @tag:data:supabase
+ * @summary Módulo de supabase (client.ts)
+ */
+
 import { createBrowserClient } from '@supabase/ssr';
 
 export function createBrowserSupabaseClient() {

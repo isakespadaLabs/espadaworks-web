@@ -1,3 +1,10 @@
+/**
+ * @file layout.tsx
+ * @module core
+ * @tags @tag:ui:screen @tag:flow:core @tag:data:core
+ * @summary Componente core (layout.tsx)
+ */
+
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { BrainShell } from '@/components/shell/BrainShell';

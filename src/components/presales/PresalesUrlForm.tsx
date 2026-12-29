@@ -1,7 +1,7 @@
 /**
  * @file PresalesUrlForm.tsx
  * @module presales
- * @tags @tag:ui:component @tag:flow:presales-studio
+ * @tags @tag:ui:component @tag:flow:presales-studio @tag:data:presales
  * @summary Formulario "Desde URL" para auditar una web existente y generar propuesta + prototipo.
  */
 'use client';

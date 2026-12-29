@@ -1,7 +1,7 @@
 /**
  * @file PresalesBudgetBox.tsx
  * @module presales
- * @tags @tag:ui:component @tag:flow:presales-editor
+ * @tags @tag:ui:component @tag:flow:presales-editor @tag:data:presales
  * @summary Caja editable de rango económico privado/publicable en el editor de propuestas.
  */
 'use client';

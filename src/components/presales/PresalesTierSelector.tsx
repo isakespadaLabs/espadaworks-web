@@ -1,7 +1,7 @@
 /**
  * @file PresalesTierSelector.tsx
  * @module presales
- * @tags @tag:ui:component @tag:flow:presales-studio
+ * @tags @tag:ui:component @tag:flow:presales-studio @tag:data:presales
  * @summary Selector compacto de Tier IA (C Económico / B Pro / A Hardcore) con coste orientativo y hueco Tier S (Venom).
  */
 'use client';

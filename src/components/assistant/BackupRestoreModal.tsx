@@ -1,7 +1,7 @@
 /**
  * @file BackupRestoreModal.tsx
  * @module assistant
- * @tags @tag:ui:modal @tag:flow:living-brain
+ * @tags @tag:ui:modal @tag:flow:living-brain @tag:data:assistant
  * @summary Modal seguro de 2 pasos (verificación SHA-256 + simulación dry_run -> confirmación explícita) para restaurar un backup JSON de la Memoria Viva.
  */
 'use client';

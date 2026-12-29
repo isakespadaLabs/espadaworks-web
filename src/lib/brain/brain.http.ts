@@ -1,3 +1,10 @@
+/**
+ * @file brain.http.ts
+ * @module brain
+ * @tags @tag:core:module @tag:flow:brain @tag:data:brain
+ * @summary Módulo de brain (brain.http.ts)
+ */
+
 import type { z } from 'zod';
 import { createBrowserSupabaseClient } from '../supabase/client';
 

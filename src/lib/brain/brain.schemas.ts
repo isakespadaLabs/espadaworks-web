@@ -1,3 +1,4 @@
+/** @file brain.schemas.ts @module brain @summary Módulo de brain (brain.schemas.ts) @tags @tag:api:schema @tag:flow:brain @tag:data:brain */
 import { z } from 'zod';
 
 export const systemCapabilitiesSchema = z.object({

@@ -1,3 +1,10 @@
+/**
+ * @file assistant.client.ts
+ * @module assistant
+ * @tags @tag:api:client @tag:flow:assistant @tag:data:assistant
+ * @summary Módulo de assistant (assistant.client.ts)
+ */
+
 import { z } from 'zod';
 import { createBrowserSupabaseClient } from '../supabase/client';
 import { brainRequest, getBrainBaseUrl } from './brain.http';

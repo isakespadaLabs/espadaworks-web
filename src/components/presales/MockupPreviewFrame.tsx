@@ -1,7 +1,7 @@
 /**
  * @file MockupPreviewFrame.tsx
  * @module presales
- * @tags @tag:ui:component @tag:flow:presales-mockup
+ * @tags @tag:ui:component @tag:flow:presales-mockup @tag:data:presales
  * @summary Visor sandboxed con selector Escritorio/Móvil y pantalla completa para maquetas visuales sin funcionalidad.
  */
 'use client';

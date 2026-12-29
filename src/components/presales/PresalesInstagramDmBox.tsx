@@ -1,7 +1,7 @@
 /**
  * @file PresalesInstagramDmBox.tsx
  * @module presales
- * @tags @tag:ui:card @tag:flow:presales-editor
+ * @tags @tag:ui:card @tag:flow:presales-editor @tag:data:presales
  * @summary Tarjeta Owner para copiar en 1 clic el borrador de DM de Instagram con el enlace /preview inyectado.
  */
 'use client';

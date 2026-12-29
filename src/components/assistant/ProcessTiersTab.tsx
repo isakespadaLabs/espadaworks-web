@@ -1,7 +1,7 @@
 /**
  * @file ProcessTiersTab.tsx
  * @module assistant
- * @tags @tag:ui:component @tag:flow:living-brain
+ * @tags @tag:ui:component @tag:flow:living-brain @tag:data:assistant
  * @summary Pestaña visual en /brain/assistant para gestionar los Tiers dinámicos (C/B/A) por proceso del Brain y por rol de Venom.
  */
 'use client';

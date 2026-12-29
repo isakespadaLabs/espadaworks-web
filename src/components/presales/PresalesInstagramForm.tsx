@@ -1,7 +1,7 @@
 /**
  * @file PresalesInstagramForm.tsx
  * @module presales
- * @tags @tag:ui:component @tag:flow:presales-studio
+ * @tags @tag:ui:component @tag:flow:presales-studio @tag:data:presales
  * @summary Formulario híbrido de prospección Instagram (Vía A: capturas Vision 0 € + Vía B: @usuario vía Apify).
  */
 'use client';
