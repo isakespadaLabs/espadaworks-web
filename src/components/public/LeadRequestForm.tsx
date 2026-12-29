@@ -36,9 +36,11 @@ export function LeadRequestForm() {
           const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
           const envelope = (await res.json().catch(() => null)) as {
             ok?: boolean;
-            data?: { user?: { email?: string } | null };
+            data?: { user?: { email?: string; fullName?: string } | null };
           } | null;
           setAuthEmail(envelope?.ok ? (envelope.data?.user?.email ?? null) : null);
+          const localName = envelope?.data?.user?.fullName ?? '';
+          if (localName) setFullName((prev) => prev || localName);
           return;
         }
         const supabase = createBrowserSupabaseClient();

@@ -76,7 +76,13 @@ export async function POST(request: Request) {
       data?: {
         token?: string;
         expiresAt?: string;
-        user?: { userId?: string; email?: string; role?: string };
+        user?: {
+          userId?: string;
+          email?: string;
+          role?: string;
+          fullName?: string;
+          mustChangePassword?: boolean;
+        };
       };
       error?: { code?: string; message?: string };
     } | null;
@@ -102,6 +108,8 @@ export async function POST(request: Request) {
             userId: envelope.data.user.userId,
             email: envelope.data.user.email,
             role: envelope.data.user.role === 'owner' ? 'owner' : 'client',
+            ...(envelope.data.user.fullName ? { fullName: envelope.data.user.fullName } : {}),
+            ...(envelope.data.user.mustChangePassword ? { mustChangePassword: true } : {}),
           },
           expiresAt: envelope.data.expiresAt,
         },

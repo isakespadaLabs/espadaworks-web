@@ -43,20 +43,23 @@ function sanitizeNextPath(raw: string | null, isClientEdition: boolean): string 
   ) {
     return null;
   }
+  let normalized: string;
+  let pathname: string;
   try {
     const resolved = new URL(trimmed, 'https://local.invalid');
     if (resolved.origin !== 'https://local.invalid') return null;
+    pathname = resolved.pathname;
+    normalized = `${resolved.pathname}${resolved.search}${resolved.hash}`;
   } catch {
     return null;
   }
   if (isClientEdition) {
-    const pathname = trimmed.split(/[?#]/)[0] || '';
     const allowed = CLIENT_ALLOWED_BRAIN_PATHS.some(
       (base) => pathname === base || (base !== '/brain' && pathname.startsWith(`${base}/`)),
     );
-    return allowed ? trimmed : '/brain';
+    return allowed ? normalized : '/brain';
   }
-  return trimmed;
+  return normalized;
 }
 
 export function LoginPage({
@@ -67,7 +70,7 @@ export function LoginPage({
   setRuntimeWebAuthMode(authMode);
   const isClientEdition = edition === 'client';
   const isLocalMode = (authMode ?? getWebAuthMode()) === 'local';
-  const allowSignup = !isClientEdition && !isLocalMode;
+  const allowSignup = !isClientEdition;
   const router = useRouter();
   const searchParams = useSearchParams();
   const explicitNext = sanitizeNextPath(searchParams.get('next'), isClientEdition);
@@ -84,7 +87,7 @@ export function LoginPage({
   const [error, setError] = useState<string | null>(
     unauthorized
       ? isLocalMode
-        ? 'Tu sesión ha expirado o no es válida. Inicia sesión de nuevo.'
+        ? 'Tu sesión ha expirado o no tienes permisos de propietario. Inicia sesión de nuevo.'
         : 'Tu cuenta no tiene rol owner autorizado para acceder a Labs Brain.'
       : null,
   );
@@ -96,6 +99,32 @@ export function LoginPage({
     setNotice(null);
     try {
       if (isLocalMode) {
+        if (mode === 'signup') {
+          const res = await fetch('/api/auth/signup', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: email.trim(),
+              password,
+              full_name: fullName.trim(),
+            }),
+          });
+          const envelope = (await res.json().catch(() => null)) as {
+            ok?: boolean;
+            error?: { message?: string };
+          } | null;
+          if (!res.ok || !envelope?.ok) {
+            setError(envelope?.error?.message ?? 'No se pudo crear la cuenta.');
+            return;
+          }
+          const destination =
+            explicitNext && !explicitNext.startsWith('/brain') ? explicitNext : '/portal';
+          router.push(destination);
+          router.refresh();
+          return;
+        }
+
         const res = await fetch('/api/auth/login', {
           method: 'POST',
           credentials: 'same-origin',
@@ -104,13 +133,28 @@ export function LoginPage({
         });
         const envelope = (await res.json().catch(() => null)) as {
           ok?: boolean;
+          data?: { user?: { role?: string } };
           error?: { message?: string };
         } | null;
         if (!res.ok || !envelope?.ok) {
           setError(envelope?.error?.message ?? 'Credenciales inválidas.');
           return;
         }
-        router.push(explicitNext || '/brain');
+
+        const isOwner = envelope.data?.user?.role === 'owner';
+        if (isClientEdition && !isOwner) {
+          await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+          setError(`Esta cuenta no tiene permisos de propietario para acceder a ${brandName} Brain.`);
+          return;
+        }
+
+        let destination: string;
+        if (explicitNext) {
+          destination = !isOwner && explicitNext.startsWith('/brain') ? '/portal' : explicitNext;
+        } else {
+          destination = isOwner ? '/brain' : '/portal';
+        }
+        router.push(destination);
         router.refresh();
         return;
       }
@@ -200,14 +244,14 @@ export function LoginPage({
             </span>
             <div>
               <h1 className="text-lg font-semibold">
-                {isClientEdition || isLocalMode
+                {isClientEdition
                   ? `Acceso a ${brandName} Brain`
                   : mode === 'login'
                     ? 'Acceso al Portal'
                     : 'Crear cuenta cliente'}
               </h1>
               <p className="text-xs text-fg-muted">
-                {isClientEdition || isLocalMode
+                {isClientEdition
                   ? 'Panel privado del Cerebro Vivo'
                   : mode === 'login'
                     ? 'Sigue tus solicitudes y servicios contratados'
@@ -290,13 +334,13 @@ export function LoginPage({
 
             <div>
               <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-fg-muted">
-                Contraseña {mode === 'signup' ? '(mínimo 6 caracteres)' : ''}
+                Contraseña {mode === 'signup' ? `(mínimo ${isLocalMode ? 8 : 6} caracteres)` : ''}
               </label>
               <input
                 id="password"
                 type="password"
                 required
-                minLength={6}
+                minLength={mode === 'signup' ? (isLocalMode ? 8 : 6) : 1}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

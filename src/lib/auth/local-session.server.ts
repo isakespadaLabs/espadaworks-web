@@ -11,6 +11,7 @@ export interface LocalSessionUser {
   userId: string;
   email: string;
   role: 'owner' | 'client';
+  fullName?: string;
 }
 
 export type LocalSessionCheckResult =
@@ -115,7 +116,7 @@ export async function verifyLocalBrainSession(token: string): Promise<LocalSessi
     }
     const envelope = (await response.json().catch(() => null)) as {
       ok?: boolean;
-      data?: { user?: { userId?: string; email?: string; role?: string } };
+      data?: { user?: { userId?: string; email?: string; role?: string; fullName?: string } };
     } | null;
     const user = envelope?.data?.user;
     if (!envelope?.ok || !user?.userId || !user?.email) {
@@ -128,6 +129,7 @@ export async function verifyLocalBrainSession(token: string): Promise<LocalSessi
         userId: user.userId,
         email: user.email,
         role: user.role === 'owner' ? 'owner' : 'client',
+        ...(user.fullName ? { fullName: user.fullName } : {}),
       },
     };
   } catch {
