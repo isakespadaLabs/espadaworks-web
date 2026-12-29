@@ -7,6 +7,8 @@
 
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { isLocalAuthMode, LOCAL_SESSION_COOKIE_NAME } from '@/lib/auth/auth-mode';
+import { fetchLocalBrainSession } from '@/lib/auth/local-session.server';
 
 interface CookieToSet {
   name: string;
@@ -51,6 +53,13 @@ export interface OwnerSessionInfo extends AuthenticatedSessionInfo {
 }
 
 export async function getAuthenticatedSession(): Promise<AuthenticatedSessionInfo | null> {
+  if (isLocalAuthMode()) {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(LOCAL_SESSION_COOKIE_NAME)?.value;
+    if (!token) return null;
+    return fetchLocalBrainSession(token);
+  }
+
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },

@@ -13,19 +13,40 @@ import { useState, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
+import { getWebAuthMode, setRuntimeWebAuthMode, type WebAuthMode } from '@/lib/auth/auth-mode';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
 interface LoginPageProps {
   edition?: 'founder' | 'client';
   brandName?: string;
+  authMode?: WebAuthMode;
 }
 
 const CLIENT_ALLOWED_BRAIN_PATHS = ['/brain', '/brain/assistant', '/brain/backlog', '/brain/mailboxes'];
 
+function hasAsciiControlChar(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
 function sanitizeNextPath(raw: string | null, isClientEdition: boolean): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\') || /[\r\n]/.test(trimmed)) {
+  if (
+    !trimmed.startsWith('/') ||
+    trimmed.startsWith('//') ||
+    trimmed.includes('\\') ||
+    hasAsciiControlChar(trimmed)
+  ) {
+    return null;
+  }
+  try {
+    const resolved = new URL(trimmed, 'https://local.invalid');
+    if (resolved.origin !== 'https://local.invalid') return null;
+  } catch {
     return null;
   }
   if (isClientEdition) {
@@ -38,15 +59,22 @@ function sanitizeNextPath(raw: string | null, isClientEdition: boolean): string 
   return trimmed;
 }
 
-export function LoginPage({ edition = 'founder', brandName = 'EspadaWorks' }: LoginPageProps) {
+export function LoginPage({
+  edition = 'founder',
+  brandName = 'EspadaWorks',
+  authMode,
+}: LoginPageProps) {
+  setRuntimeWebAuthMode(authMode);
   const isClientEdition = edition === 'client';
+  const isLocalMode = (authMode ?? getWebAuthMode()) === 'local';
+  const allowSignup = !isClientEdition && !isLocalMode;
   const router = useRouter();
   const searchParams = useSearchParams();
   const explicitNext = sanitizeNextPath(searchParams.get('next'), isClientEdition);
   const unauthorized = searchParams.get('error') === 'forbidden';
 
   const [mode, setMode] = useState<'login' | 'signup'>(
-    !isClientEdition && searchParams.get('mode') === 'signup' ? 'signup' : 'login',
+    allowSignup && searchParams.get('mode') === 'signup' ? 'signup' : 'login',
   );
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -54,7 +82,11 @@ export function LoginPage({ edition = 'founder', brandName = 'EspadaWorks' }: Lo
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(
-    unauthorized ? 'Tu cuenta no tiene rol owner autorizado para acceder a Labs Brain.' : null,
+    unauthorized
+      ? isLocalMode
+        ? 'Tu sesión ha expirado o no es válida. Inicia sesión de nuevo.'
+        : 'Tu cuenta no tiene rol owner autorizado para acceder a Labs Brain.'
+      : null,
   );
 
   async function handleSubmit(event: FormEvent) {
@@ -63,6 +95,26 @@ export function LoginPage({ edition = 'founder', brandName = 'EspadaWorks' }: Lo
     setError(null);
     setNotice(null);
     try {
+      if (isLocalMode) {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim(), password }),
+        });
+        const envelope = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          error?: { message?: string };
+        } | null;
+        if (!res.ok || !envelope?.ok) {
+          setError(envelope?.error?.message ?? 'Credenciales inválidas.');
+          return;
+        }
+        router.push(explicitNext || '/brain');
+        router.refresh();
+        return;
+      }
+
       const supabase = createBrowserSupabaseClient();
 
       if (mode === 'signup') {
@@ -148,14 +200,14 @@ export function LoginPage({ edition = 'founder', brandName = 'EspadaWorks' }: Lo
             </span>
             <div>
               <h1 className="text-lg font-semibold">
-                {isClientEdition
+                {isClientEdition || isLocalMode
                   ? `Acceso a ${brandName} Brain`
                   : mode === 'login'
                     ? 'Acceso al Portal'
                     : 'Crear cuenta cliente'}
               </h1>
               <p className="text-xs text-fg-muted">
-                {isClientEdition
+                {isClientEdition || isLocalMode
                   ? 'Panel privado del Cerebro Vivo'
                   : mode === 'login'
                     ? 'Sigue tus solicitudes y servicios contratados'
@@ -164,7 +216,7 @@ export function LoginPage({ edition = 'founder', brandName = 'EspadaWorks' }: Lo
             </div>
           </div>
 
-          {!isClientEdition && (
+          {allowSignup && (
             <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg bg-surface-muted p-1 text-xs font-medium">
               <button
                 type="button"

@@ -12,20 +12,27 @@ import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { EspadaWorksLogo } from '@/components/ui/EspadaWorksLogo';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
+import { getWebAuthMode, setRuntimeWebAuthMode, type WebAuthMode } from '@/lib/auth/auth-mode';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
 interface PortalShellProps {
   userEmail: string;
   role: 'owner' | 'client';
+  authMode?: WebAuthMode;
   children: ReactNode;
 }
 
-export function PortalShell({ userEmail, role, children }: PortalShellProps) {
+export function PortalShell({ userEmail, role, authMode, children }: PortalShellProps) {
+  setRuntimeWebAuthMode(authMode);
   const router = useRouter();
 
   async function handleSignOut() {
-    const supabase = createBrowserSupabaseClient();
-    await supabase.auth.signOut();
+    if ((authMode ?? getWebAuthMode()) === 'local') {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } else {
+      const supabase = createBrowserSupabaseClient();
+      await supabase.auth.signOut();
+    }
     router.push('/login');
     router.refresh();
   }

@@ -7,7 +7,10 @@
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { PortalShell } from '@/components/portal/PortalShell';
+import { getWebAuthMode } from '@/lib/auth/auth-mode';
 import { getAuthenticatedSession } from '@/lib/supabase/server';
+
+export const dynamic = 'force-dynamic';
 
 export default async function PortalLayout({ children }: { children: ReactNode }) {
   const session = await getAuthenticatedSession();
@@ -16,7 +19,7 @@ export default async function PortalLayout({ children }: { children: ReactNode }
   }
 
   return (
-    <PortalShell userEmail={session.email} role={session.role}>
+    <PortalShell userEmail={session.email} role={session.role} authMode={getWebAuthMode()}>
       {children}
     </PortalShell>
   );

@@ -6,8 +6,9 @@
  */
 
 import { z } from 'zod';
+import { isLocalAuthMode } from '../auth/auth-mode';
 import { createBrowserSupabaseClient } from '../supabase/client';
-import { brainRequest, getBrainBaseUrl } from './brain.http';
+import { brainRequest, getBrainBaseUrl, redirectToLoginOnExpiredSession } from './brain.http';
 
 export const spanishVoicePresetSchema = z.object({
   id: z.string(),
@@ -112,22 +113,36 @@ export const assistantApi = {
     ),
 
   fetchVoicePreviewBlobUrl: async (voiceName: string, voiceRate: string): Promise<string> => {
-    const supabase = createBrowserSupabaseClient();
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
-    if (!session?.access_token) {
-      throw new Error('Sesión no autenticada');
-    }
+    const localMode = isLocalAuthMode();
+    let res: Response;
+    if (localMode) {
+      res = await fetch('/api/brain/api/v1/assistant/voice-preview', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ voice_name: voiceName, voice_rate: voiceRate }),
+      });
+    } else {
+      const supabase = createBrowserSupabaseClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('Sesión no autenticada');
+      }
 
-    const res = await fetch(`${getBrainBaseUrl()}/api/v1/assistant/voice-preview`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ voice_name: voiceName, voice_rate: voiceRate }),
-    });
+      res = await fetch(`${getBrainBaseUrl()}/api/v1/assistant/voice-preview`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ voice_name: voiceName, voice_rate: voiceRate }),
+      });
+    }
+    if (res.status === 401 && localMode) {
+      redirectToLoginOnExpiredSession();
+    }
     if (!res.ok) {
       throw new Error(`Error generando muestra de voz (${res.status})`);
     }

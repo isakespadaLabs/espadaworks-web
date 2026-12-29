@@ -10,6 +10,7 @@ import { ArrowRight, CheckCircle2, FileText, Lock, Send, Upload, UserPlus } from
 import Link from 'next/link';
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
+import { isLocalAuthMode } from '@/lib/auth/auth-mode';
 import { brainApi } from '@/lib/brain/brain.client';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 
@@ -31,6 +32,15 @@ export function LeadRequestForm() {
   useEffect(() => {
     void (async () => {
       try {
+        if (isLocalAuthMode()) {
+          const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+          const envelope = (await res.json().catch(() => null)) as {
+            ok?: boolean;
+            data?: { user?: { email?: string } | null };
+          } | null;
+          setAuthEmail(envelope?.ok ? (envelope.data?.user?.email ?? null) : null);
+          return;
+        }
         const supabase = createBrowserSupabaseClient();
         const {
           data: { user },

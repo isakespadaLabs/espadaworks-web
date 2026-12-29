@@ -30,6 +30,7 @@ import { EspadaWorksLogo } from '@/components/ui/EspadaWorksLogo';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ThemeToggleButton } from '@/components/ui/ThemeToggleButton';
 import { brainApi } from '@/lib/brain/brain.client';
+import { getWebAuthMode, setRuntimeWebAuthMode, type WebAuthMode } from '@/lib/auth/auth-mode';
 import { createBrowserSupabaseClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 
@@ -37,6 +38,7 @@ interface BrainShellProps {
   ownerEmail: string;
   initialEdition?: 'founder' | 'client';
   initialBrandName?: string;
+  authMode?: WebAuthMode;
   children: ReactNode;
 }
 
@@ -83,8 +85,10 @@ export function BrainShell({
   ownerEmail,
   initialEdition = 'founder',
   initialBrandName = 'EspadaWorks',
+  authMode,
   children,
 }: BrainShellProps) {
+  setRuntimeWebAuthMode(authMode);
   const pathname = usePathname();
   const router = useRouter();
   const [edition, setEdition] = useState<'founder' | 'client'>(initialEdition);
@@ -119,8 +123,12 @@ export function BrainShell({
   }, [enabledModules]);
 
   async function handleSignOut() {
-    const supabase = createBrowserSupabaseClient();
-    await supabase.auth.signOut();
+    if ((authMode ?? getWebAuthMode()) === 'local') {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    } else {
+      const supabase = createBrowserSupabaseClient();
+      await supabase.auth.signOut();
+    }
     router.push('/login');
     router.refresh();
   }
