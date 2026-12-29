@@ -12,7 +12,6 @@ import {
   isLocalAuthMode,
   isSecureCookieContext,
   LOCAL_SESSION_COOKIE_NAME,
-  nonEmptyEnv,
 } from '@/lib/auth/auth-mode';
 import {
   computeSessionMaxAgeSeconds,
@@ -31,18 +30,6 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { ok: false, error: { code: 'LOCAL_AUTH_DISABLED', message: 'El modo de acceso local no está activo.' } },
       { status: 404 },
-    );
-  }
-
-  const edition = (
-    nonEmptyEnv(process.env.BRAIN_EDITION) ??
-    nonEmptyEnv(process.env.NEXT_PUBLIC_BRAIN_EDITION) ??
-    'founder'
-  ).toLowerCase();
-  if (edition === 'client') {
-    return NextResponse.json(
-      { ok: false, error: { code: 'SIGNUP_DISABLED', message: 'El registro público está desactivado en esta instancia.' } },
-      { status: 403 },
     );
   }
 

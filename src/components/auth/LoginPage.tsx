@@ -20,6 +20,8 @@ interface LoginPageProps {
   edition?: 'founder' | 'client';
   brandName?: string;
   authMode?: WebAuthMode;
+  needsOwnerSetup?: boolean;
+  signupAllowed?: boolean;
 }
 
 const CLIENT_ALLOWED_BRAIN_PATHS = ['/brain', '/brain/assistant', '/brain/backlog', '/brain/mailboxes'];
@@ -66,18 +68,20 @@ export function LoginPage({
   edition = 'founder',
   brandName = 'EspadaWorks',
   authMode,
+  needsOwnerSetup = false,
+  signupAllowed,
 }: LoginPageProps) {
   setRuntimeWebAuthMode(authMode);
   const isClientEdition = edition === 'client';
   const isLocalMode = (authMode ?? getWebAuthMode()) === 'local';
-  const allowSignup = !isClientEdition;
+  const allowSignup = isLocalMode ? (signupAllowed ?? !isClientEdition) : !isClientEdition;
   const router = useRouter();
   const searchParams = useSearchParams();
   const explicitNext = sanitizeNextPath(searchParams.get('next'), isClientEdition);
   const unauthorized = searchParams.get('error') === 'forbidden';
 
   const [mode, setMode] = useState<'login' | 'signup'>(
-    allowSignup && searchParams.get('mode') === 'signup' ? 'signup' : 'login',
+    allowSignup && (needsOwnerSetup || searchParams.get('mode') === 'signup') ? 'signup' : 'login',
   );
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -112,14 +116,20 @@ export function LoginPage({
           });
           const envelope = (await res.json().catch(() => null)) as {
             ok?: boolean;
+            data?: { user?: { role?: string } };
             error?: { message?: string };
           } | null;
           if (!res.ok || !envelope?.ok) {
             setError(envelope?.error?.message ?? 'No se pudo crear la cuenta.');
             return;
           }
-          const destination =
-            explicitNext && !explicitNext.startsWith('/brain') ? explicitNext : '/portal';
+          const isOwner = envelope.data?.user?.role === 'owner';
+          let destination: string;
+          if (explicitNext) {
+            destination = !isOwner && explicitNext.startsWith('/brain') ? '/portal' : explicitNext;
+          } else {
+            destination = isOwner ? '/brain' : '/portal';
+          }
           router.push(destination);
           router.refresh();
           return;
@@ -289,6 +299,12 @@ export function LoginPage({
             </div>
           )}
 
+          {isLocalMode && needsOwnerSetup && mode === 'signup' && (
+            <div className="mb-4 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3.5 py-2.5 text-xs text-sky-700 dark:text-sky-300">
+              Primer arranque detectado: regístrate con tu correo configurado en <code>OWNER_EMAIL</code> para
+              activar tu cuenta de administrador en la base de datos.
+            </div>
+          )}
           {error && (
             <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-600 dark:text-red-400">
               {error}
@@ -334,13 +350,16 @@ export function LoginPage({
 
             <div>
               <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-fg-muted">
-                Contraseña {mode === 'signup' ? `(mínimo ${isLocalMode ? 8 : 6} caracteres)` : ''}
+                Contraseña{' '}
+                {mode === 'signup'
+                  ? `(mínimo ${isLocalMode ? (needsOwnerSetup ? 10 : 8) : 6} caracteres)`
+                  : ''}
               </label>
               <input
                 id="password"
                 type="password"
                 required
-                minLength={mode === 'signup' ? (isLocalMode ? 8 : 6) : 1}
+                minLength={mode === 'signup' ? (isLocalMode ? (needsOwnerSetup ? 10 : 8) : 6) : 1}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

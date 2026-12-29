@@ -142,6 +142,36 @@ export async function fetchLocalBrainSession(token: string): Promise<LocalSessio
   return result.status === 'ok' ? result.user : null;
 }
 
+export interface LocalAuthStatusInfo {
+  hasOwner: boolean;
+  needsOwnerSetup: boolean;
+  signupAllowed: boolean;
+}
+
+export async function fetchLocalAuthStatus(): Promise<LocalAuthStatusInfo | null> {
+  try {
+    const response = await fetch(`${getServerBrainBaseUrl()}/api/v1/auth/status`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    const envelope = (await response.json().catch(() => null)) as {
+      ok?: boolean;
+      data?: { hasOwner?: boolean; needsOwnerSetup?: boolean; signupAllowed?: boolean };
+    } | null;
+    if (!envelope?.ok || !envelope.data) return null;
+    return {
+      hasOwner: Boolean(envelope.data.hasOwner),
+      needsOwnerSetup: Boolean(envelope.data.needsOwnerSetup),
+      signupAllowed: Boolean(envelope.data.signupAllowed),
+    };
+  } catch {
+    return null;
+  }
+}
+
 function isValidIpLiteral(candidate: string | undefined): candidate is string {
   if (!candidate || candidate.length > 45) return false;
   return IPV4_RE.test(candidate) || (candidate.includes(':') && IPV6_RE.test(candidate));
