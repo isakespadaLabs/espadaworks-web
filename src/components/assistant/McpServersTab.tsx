@@ -199,7 +199,19 @@ export function McpServersTab({
                       )}
                       <StatusBadge tone="neutral">{srv.tools_count} tools</StatusBadge>
                     </div>
-                    <p className="truncate font-mono text-[11px] text-fg-muted">{srv.server_url}</p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <p className="min-w-0 truncate font-mono text-[11px] text-fg-muted">{srv.server_url}</p>
+                      {(srv.slug === 'venom' || srv.slug.startsWith('venom-')) && (
+                        <a
+                          href={`https://${srv.server_url.replace(/^https?:\/\//i, '').replace(/\/mcp\/?$/, '')}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 whitespace-nowrap text-[11px] text-accent transition hover:underline"
+                        >
+                          Abrir Cristal 3D
+                        </a>
+                      )}
+                    </div>
                     {srv.description && <p className="text-xs text-fg-muted">{srv.description}</p>}
                     {srv.last_error && (
                       <p className="rounded border border-red-500/30 bg-red-500/10 px-2 py-1 text-[11px] text-red-500">
