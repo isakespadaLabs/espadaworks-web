@@ -44,3 +44,15 @@ export function BacklogKindBadge({ kind }: { kind: BacklogItemKind }) {
   const cfg = kindMap[kind];
   return <StatusBadge tone={cfg.tone}>{cfg.label}</StatusBadge>;
 }
+
+export function toSafeHttpUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}

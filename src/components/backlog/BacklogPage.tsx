@@ -6,16 +6,30 @@
  */
 'use client';
 
-import { Plus, RefreshCw, ShieldCheck } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Columns3, Eye, EyeOff, LayoutList, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { brainApi } from '@/lib/brain/brain.client';
 import type { Asset, BacklogItem, BacklogItemStatus } from '@/lib/brain/brain.schemas';
 import { BacklogCreateModal } from './BacklogCreateModal';
+import { BacklogDetailModal } from './BacklogDetailModal';
 import { BacklogItemCard } from './BacklogItemCard';
+import { BacklogKanbanBoard, KANBAN_COLUMNS } from './BacklogKanbanBoard';
 
 type BacklogTab = 'proposed' | 'approved' | 'active' | 'done' | 'dismissed';
+type BacklogViewMode = 'list' | 'kanban';
+
+const VIEW_STORAGE_KEY = 'espadaworks:backlog:view';
+
+const STATUS_LABEL_BY_KEY: Record<BacklogItemStatus, string> = {
+  proposed: 'Por decidir',
+  approved: 'Aprobadas',
+  in_progress: 'En curso',
+  pr_ready: 'PR lista',
+  done: 'Hechas',
+  dismissed: 'Descartadas',
+};
 
 const tabDefs: Array<{ key: BacklogTab; label: string; statuses: BacklogItemStatus[] }> = [
   { key: 'proposed', label: 'Por decidir', statuses: ['proposed'] },
@@ -28,24 +42,66 @@ const tabDefs: Array<{ key: BacklogTab; label: string; statuses: BacklogItemStat
 export function BacklogPage() {
   const [items, setItems] = useState<BacklogItem[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
+  const [viewMode, setViewMode] = useState<BacklogViewMode>('list');
   const [tab, setTab] = useState<BacklogTab>('proposed');
+  const [showDismissedKanban, setShowDismissedKanban] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [assetFilter, setAssetFilter] = useState<string>('');
   const [kindGroup, setKindGroup] = useState<'all' | 'app_feedback' | 'negocio' | 'tech'>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [scanningCves, setScanningCves] = useState(false);
+  const [movingIds, setMovingIds] = useState<ReadonlySet<string>>(() => new Set());
+  const inFlightMoveIdsRef = useRef<Set<string>>(new Set());
+  const mutationSeqRef = useRef(0);
+  const mutatedAtSeqRef = useRef<Map<string, number>>(new Map());
+  const deletedAtSeqRef = useRef<Map<string, number>>(new Map());
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadAll = useCallback(async () => {
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
+      if (saved === 'kanban' || saved === 'list') {
+        setViewMode(saved);
+      } else if (window.innerWidth >= 768) {
+        setViewMode('kanban');
+      }
+    } catch {
+      // Ignore storage access errors in restricted/private contexts
+    }
+  }, []);
+
+  function changeViewMode(next: BacklogViewMode) {
+    setViewMode(next);
+    try {
+      window.localStorage.setItem(VIEW_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage write errors
+    }
+  }
+
+  const loadAll = useCallback(async (opts?: { preserveAlerts?: boolean }) => {
+    const loadStartedAtSeq = mutationSeqRef.current;
     setLoading(true);
-    setError(null);
+    if (!opts?.preserveAlerts) setError(null);
     try {
       const [fetchedItems, fetchedAssets] = await Promise.all([
         brainApi.listBacklogItems({ limit: 150 }),
         brainApi.listAssets().catch(() => []),
       ]);
-      setItems(fetchedItems);
+      setItems((prev) => {
+        const prevById = new Map(prev.map((i) => [i.id, i]));
+        return fetchedItems
+          .filter((i) => (deletedAtSeqRef.current.get(i.id) ?? 0) <= loadStartedAtSeq)
+          .map((fetched) => {
+            const mutatedSeq = mutatedAtSeqRef.current.get(fetched.id) ?? 0;
+            if (inFlightMoveIdsRef.current.has(fetched.id) || mutatedSeq > loadStartedAtSeq) {
+              return prevById.get(fetched.id) ?? fetched;
+            }
+            return fetched;
+          });
+      });
       setAssets(fetchedAssets);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo cargar el Backlog');
@@ -75,17 +131,65 @@ export function BacklogPage() {
     [items, assetFilter, kindGroup],
   );
 
+  const selectedItem = useMemo(
+    () => (selectedItemId ? (items.find((i) => i.id === selectedItemId) ?? null) : null),
+    [items, selectedItemId],
+  );
+
+  const dismissedCount = useMemo(
+    () => filteredByAsset.filter((i) => i.status === 'dismissed').length,
+    [filteredByAsset],
+  );
+
   const currentTabStatuses = tabDefs.find((t) => t.key === tab)?.statuses ?? ['proposed'];
   const visibleItems = filteredByAsset.filter((i) => currentTabStatuses.includes(i.status));
 
   function handleUpdated(updated: BacklogItem, msg?: string) {
+    mutationSeqRef.current += 1;
+    mutatedAtSeqRef.current.set(updated.id, mutationSeqRef.current);
     setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
     if (msg) setNotice(msg);
   }
 
   function handleDeleted(id: string) {
+    mutationSeqRef.current += 1;
+    deletedAtSeqRef.current.set(id, mutationSeqRef.current);
     setItems((prev) => prev.filter((i) => i.id !== id));
+    setSelectedItemId((curr) => (curr === id ? null : curr));
     setNotice('Propuesta eliminada del Backlog.');
+  }
+
+  async function handleMoveStatus(item: BacklogItem, targetStatus: BacklogItemStatus) {
+    const previousStatus = item.status;
+    if (previousStatus === targetStatus || inFlightMoveIdsRef.current.has(item.id)) return;
+
+    inFlightMoveIdsRef.current.add(item.id);
+    setMovingIds(new Set(inFlightMoveIdsRef.current));
+    mutationSeqRef.current += 1;
+    mutatedAtSeqRef.current.set(item.id, mutationSeqRef.current);
+    setError(null);
+    setItems((prev) =>
+      prev.map((i) => (i.id === item.id ? { ...i, status: targetStatus } : i)),
+    );
+
+    try {
+      const res = await brainApi.updateBacklogItem(item.id, { status: targetStatus });
+      mutationSeqRef.current += 1;
+      mutatedAtSeqRef.current.set(item.id, mutationSeqRef.current);
+      setItems((prev) => prev.map((i) => (i.id === item.id ? res.item : i)));
+      const shortTitle = item.title.length > 48 ? `${item.title.slice(0, 47)}…` : item.title;
+      setNotice(`«${shortTitle}» movida a ${STATUS_LABEL_BY_KEY[targetStatus]}.`);
+    } catch (err) {
+      mutationSeqRef.current += 1;
+      mutatedAtSeqRef.current.set(item.id, mutationSeqRef.current);
+      setItems((prev) =>
+        prev.map((i) => (i.id === item.id ? { ...i, status: previousStatus } : i)),
+      );
+      setError(err instanceof Error ? err.message : 'No se pudo cambiar el estado de la tarea');
+    } finally {
+      inFlightMoveIdsRef.current.delete(item.id);
+      setMovingIds(new Set(inFlightMoveIdsRef.current));
+    }
   }
 
   async function handleSecurityScan() {
@@ -113,7 +217,7 @@ export function BacklogPage() {
           `🛡️ Auditoría OSV.dev: ${report.vulnerabilitiesFound} vulnerabilidad(es) en ${report.packagesChecked} paquetes (${report.reposScanned} repo(s))${added > 0 ? ` · ${added} nueva(s) añadidas al Backlog` : ''}.`,
         );
         if (hasErrors) setError(`Avisos parciales OSV.dev: ${report.errors.slice(0, 2).join(' · ')}`);
-        if (added > 0) await loadAll();
+        if (added > 0) await loadAll({ preserveAlerts: true });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo completar el escaneo de seguridad');
@@ -134,6 +238,39 @@ export function BacklogPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Modo de vista del Backlog"
+            className="inline-flex items-center rounded-lg border border-border bg-surface p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => changeViewMode('kanban')}
+              aria-pressed={viewMode === 'kanban'}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                viewMode === 'kanban'
+                  ? 'bg-accent text-accent-fg'
+                  : 'text-fg-muted hover:text-fg'
+              }`}
+            >
+              <Columns3 className="h-3.5 w-3.5" />
+              Kanban
+            </button>
+            <button
+              type="button"
+              onClick={() => changeViewMode('list')}
+              aria-pressed={viewMode === 'list'}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                viewMode === 'list'
+                  ? 'bg-accent text-accent-fg'
+                  : 'text-fg-muted hover:text-fg'
+              }`}
+            >
+              <LayoutList className="h-3.5 w-3.5" />
+              Lista
+            </button>
+          </div>
+
           <ActionButton onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" />
             Nueva tarea
@@ -150,25 +287,44 @@ export function BacklogPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-        <div className="flex flex-wrap gap-2">
-          {tabDefs.map((t) => {
-            const count = filteredByAsset.filter((i) => t.statuses.includes(i.status)).length;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                  tab === t.key
-                    ? 'bg-accent text-accent-fg'
-                    : 'text-fg-muted hover:bg-surface-muted hover:text-fg'
-                }`}
-              >
-                {t.label} ({count})
-              </button>
-            );
-          })}
-        </div>
+        {viewMode === 'list' ? (
+          <div className="flex flex-wrap gap-2">
+            {tabDefs.map((t) => {
+              const count = filteredByAsset.filter((i) => t.statuses.includes(i.status)).length;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setTab(t.key)}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${
+                    tab === t.key
+                      ? 'bg-accent text-accent-fg'
+                      : 'text-fg-muted hover:bg-surface-muted hover:text-fg'
+                  }`}
+                >
+                  {t.label} ({count})
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+            <span>
+              <strong className="text-fg">
+                {filteredByAsset.filter((i) => i.status !== 'dismissed').length}
+              </strong>{' '}
+              activas en {KANBAN_COLUMNS.length} columnas · Arrastra o haz clic en una tarjeta para editar
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowDismissedKanban((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-fg-muted transition hover:text-fg"
+            >
+              {showDismissedKanban ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              Descartadas ({dismissedCount})
+            </button>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -209,7 +365,20 @@ export function BacklogPage() {
         </SurfaceCard>
       )}
 
-      {visibleItems.length === 0 ? (
+      {loading && items.length === 0 ? (
+        <SurfaceCard className="py-10 text-center text-sm text-fg-muted">
+          Cargando Backlog…
+        </SurfaceCard>
+      ) : viewMode === 'kanban' ? (
+        <BacklogKanbanBoard
+          items={filteredByAsset}
+          assetNameById={assetNameById}
+          movingIds={movingIds}
+          showDismissed={showDismissedKanban}
+          onMoveStatus={handleMoveStatus}
+          onOpenDetail={(item) => setSelectedItemId(item.id)}
+        />
+      ) : visibleItems.length === 0 ? (
         <SurfaceCard className="py-10 text-center text-sm text-fg-muted">
           No hay propuestas en esta pestaña todavía. Crea una con{' '}
           <strong className="text-fg">Nueva tarea</strong> o espera nuevos reportes de tu app o
@@ -234,6 +403,16 @@ export function BacklogPage() {
         assets={assets}
         onClose={() => setCreateOpen(false)}
         onCreated={loadAll}
+      />
+
+      <BacklogDetailModal
+        item={selectedItem}
+        assetName={selectedItem?.asset_id ? (assetNameById.get(selectedItem.asset_id) ?? null) : null}
+        moving={selectedItem ? movingIds.has(selectedItem.id) : false}
+        onClose={() => setSelectedItemId(null)}
+        onMoveStatus={handleMoveStatus}
+        onUpdated={handleUpdated}
+        onDeleted={handleDeleted}
       />
     </div>
   );

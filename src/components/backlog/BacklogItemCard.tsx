@@ -20,17 +20,21 @@ import {
   XCircle,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { brainApi } from '@/lib/brain/brain.client';
 import type { BacklogItem, BacklogItemStatus } from '@/lib/brain/brain.schemas';
-import { BacklogKindBadge, BacklogStatusBadge } from './BacklogBadges';
+import { BacklogKindBadge, BacklogStatusBadge, toSafeHttpUrl } from './BacklogBadges';
 
 interface BacklogItemCardProps {
   item: BacklogItem;
   assetName: string | null;
+  embedded?: boolean;
+  defaultExpanded?: boolean;
+  externalBusy?: boolean;
+  onBusyChange?: (busy: boolean) => void;
   onUpdated: (item: BacklogItem, notice?: string) => void;
   onDeleted: (id: string) => void;
 }
@@ -38,10 +42,14 @@ interface BacklogItemCardProps {
 export function BacklogItemCard({
   item,
   assetName,
+  embedded = false,
+  defaultExpanded = false,
+  externalBusy = false,
+  onBusyChange,
   onUpdated,
   onDeleted,
 }: BacklogItemCardProps) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [showDismiss, setShowDismiss] = useState(false);
   const [dismissNote, setDismissNote] = useState(item.owner_notes);
   const [saveAsLesson, setSaveAsLesson] = useState(false);
@@ -49,20 +57,46 @@ export function BacklogItemCard({
   const [specDraft, setSpecDraft] = useState(item.venom_spec_md);
   const [prUrlDraft, setPrUrlDraft] = useState(item.pr_url ?? '');
   const [priorityDraft, setPriorityDraft] = useState(String(item.priority_score));
+
+  const dirtyNoteRef = useRef(false);
+  const dirtySpecRef = useRef(false);
+  const dirtyPrRef = useRef(false);
+  const dirtyPriorityRef = useRef(false);
+
   useEffect(() => {
-    setPriorityDraft(String(item.priority_score));
+    if (!dirtyPriorityRef.current) setPriorityDraft(String(item.priority_score));
   }, [item.priority_score]);
+  useEffect(() => {
+    if (!dirtySpecRef.current) setSpecDraft(item.venom_spec_md);
+  }, [item.venom_spec_md]);
+  useEffect(() => {
+    if (!dirtyPrRef.current) setPrUrlDraft(item.pr_url ?? '');
+  }, [item.pr_url]);
+  useEffect(() => {
+    if (!dirtyNoteRef.current) setDismissNote(item.owner_notes);
+  }, [item.owner_notes]);
 
   const [busy, setBusy] = useState(false);
   const [generatingSpec, setGeneratingSpec] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isLocked = busy || generatingSpec || externalBusy;
+
+  useEffect(() => {
+    onBusyChange?.(busy || generatingSpec);
+  }, [busy, generatingSpec, onBusyChange]);
+
+  const safeSourceUrl = toSafeHttpUrl(item.source_url);
+  const safePrUrl = toSafeHttpUrl(item.pr_url);
+
   async function transition(status: BacklogItemStatus, extra?: { owner_notes?: string; save_as_lesson?: boolean }) {
+    if (isLocked) return;
     setBusy(true);
     setError(null);
     try {
       const res = await brainApi.updateBacklogItem(item.id, { status, ...extra });
+      dirtyNoteRef.current = false;
       setShowDismiss(false);
       setSaveAsLesson(false);
       onUpdated(
@@ -79,10 +113,12 @@ export function BacklogItemCard({
   }
 
   async function handleGenerateSpec() {
+    if (isLocked) return;
     setGeneratingSpec(true);
     setError(null);
     try {
       const updated = await brainApi.generateBacklogVenomSpec(item.id);
+      dirtySpecRef.current = false;
       setSpecDraft(updated.venom_spec_md);
       setExpanded(true);
       onUpdated(updated, 'Comanda Venom generada a 0 €.');
@@ -94,18 +130,27 @@ export function BacklogItemCard({
   }
 
   async function handleSaveDetails() {
+    if (isLocked) return;
+    const trimmedPr = prUrlDraft.trim();
+    if (trimmedPr && !toSafeHttpUrl(trimmedPr)) {
+      setError('La URL del Pull Request debe empezar por https:// o http://.');
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const parsedPriority = Math.min(
-        100,
-        Math.max(0, Number.parseInt(priorityDraft, 10) || item.priority_score),
-      );
+      const parsedInt = Number.parseInt(priorityDraft, 10);
+      const parsedPriority = Number.isNaN(parsedInt)
+        ? item.priority_score
+        : Math.min(100, Math.max(0, parsedInt));
       const res = await brainApi.updateBacklogItem(item.id, {
         priority_score: parsedPriority,
         venom_spec_md: specDraft,
-        pr_url: prUrlDraft.trim() || null,
+        pr_url: trimmedPr || null,
       });
+      dirtyPriorityRef.current = false;
+      dirtySpecRef.current = false;
+      dirtyPrRef.current = false;
       onUpdated(res.item, 'Detalles guardados.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error guardando cambios');
@@ -122,6 +167,7 @@ export function BacklogItemCard({
   }
 
   async function handleDelete() {
+    if (isLocked) return;
     setBusy(true);
     setError(null);
     try {
@@ -134,8 +180,8 @@ export function BacklogItemCard({
     }
   }
 
-  return (
-    <SurfaceCard className="space-y-3">
+  const content = (
+    <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
@@ -168,21 +214,21 @@ export function BacklogItemCard({
                 Ver análisis Inbox →
               </Link>
             )}
-            {item.source_url && (
+            {safeSourceUrl && (
               <a
-                href={item.source_url}
+                href={safeSourceUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 hover:text-fg"
               >
                 Fuente <ExternalLink className="h-3 w-3" />
               </a>
             )}
-            {item.pr_url && (
+            {safePrUrl && (
               <a
-                href={item.pr_url}
+                href={safePrUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400"
               >
                 <GitPullRequest className="h-3 w-3" /> Ver PR
@@ -202,19 +248,19 @@ export function BacklogItemCard({
 
         <div className="flex flex-wrap items-center gap-2">
           {item.status === 'proposed' && (
-            <ActionButton loading={busy} onClick={() => void transition('approved')}>
+            <ActionButton loading={busy} disabled={isLocked} onClick={() => void transition('approved')}>
               <CheckCircle2 className="h-3.5 w-3.5" />
               Aprobar
             </ActionButton>
           )}
           {item.status === 'approved' && (
-            <ActionButton loading={busy} onClick={() => void transition('in_progress')}>
+            <ActionButton loading={busy} disabled={isLocked} onClick={() => void transition('in_progress')}>
               <Play className="h-3.5 w-3.5" />
               En curso
             </ActionButton>
           )}
           {item.status === 'in_progress' && (
-            <ActionButton loading={busy} onClick={() => void transition('pr_ready')}>
+            <ActionButton loading={busy} disabled={isLocked} onClick={() => void transition('pr_ready')}>
               <GitPullRequest className="h-3.5 w-3.5" />
               PR listo
             </ActionButton>
@@ -223,6 +269,7 @@ export function BacklogItemCard({
             <ActionButton
               variant="secondary"
               loading={busy}
+              disabled={isLocked}
               onClick={() => void transition('done')}
             >
               <Check className="h-3.5 w-3.5" />
@@ -233,6 +280,7 @@ export function BacklogItemCard({
             <ActionButton
               variant="ghost"
               loading={busy}
+              disabled={isLocked}
               onClick={() => setShowDismiss((v) => !v)}
             >
               <XCircle className="h-3.5 w-3.5" />
@@ -243,6 +291,7 @@ export function BacklogItemCard({
             <ActionButton
               variant="secondary"
               loading={busy}
+              disabled={isLocked}
               onClick={() => void transition('proposed')}
             >
               Reabrir
@@ -251,6 +300,7 @@ export function BacklogItemCard({
           <ActionButton
             variant="secondary"
             loading={generatingSpec}
+            disabled={isLocked}
             onClick={() => void handleGenerateSpec()}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -275,7 +325,10 @@ export function BacklogItemCard({
             rows={2}
             placeholder="Motivo opcional (ej. ahora no es prioridad, o criterio permanente)..."
             value={dismissNote}
-            onChange={(e) => setDismissNote(e.target.value)}
+            onChange={(e) => {
+              dirtyNoteRef.current = true;
+              setDismissNote(e.target.value);
+            }}
             className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-xs"
           />
           <label className="flex items-center gap-2 text-xs text-fg-muted">
@@ -291,6 +344,7 @@ export function BacklogItemCard({
             <ActionButton
               variant="danger"
               loading={busy}
+              disabled={isLocked}
               onClick={() =>
                 void transition('dismissed', {
                   owner_notes: dismissNote.trim(),
@@ -320,7 +374,7 @@ export function BacklogItemCard({
                   {copied ? 'Copiada' : 'Copiar Comanda'}
                 </ActionButton>
               )}
-              <ActionButton variant="danger" loading={busy} onClick={() => void handleDelete()}>
+              <ActionButton variant="danger" loading={busy} disabled={isLocked} onClick={() => void handleDelete()}>
                 <Trash2 className="h-3.5 w-3.5" />
                 Eliminar
               </ActionButton>
@@ -330,7 +384,10 @@ export function BacklogItemCard({
           <textarea
             rows={9}
             value={specDraft}
-            onChange={(e) => setSpecDraft(e.target.value)}
+            onChange={(e) => {
+              dirtySpecRef.current = true;
+              setSpecDraft(e.target.value);
+            }}
             placeholder="Pulsa 'Generar Comanda (0 €)' o escribe aquí la especificación para Venom..."
             className="w-full rounded-lg border border-border bg-bg p-3 font-mono text-xs leading-relaxed"
           />
@@ -340,14 +397,20 @@ export function BacklogItemCard({
               type="text"
               inputMode="numeric"
               value={priorityDraft}
-              onChange={(e) => setPriorityDraft(e.target.value.replace(/[^0-9]/g, ''))}
+              onChange={(e) => {
+                dirtyPriorityRef.current = true;
+                setPriorityDraft(e.target.value.replace(/[^0-9]/g, ''));
+              }}
               placeholder="Prioridad"
               className="rounded-lg border border-border bg-bg px-3 py-2 text-xs sm:col-span-2"
             />
             <input
               type="url"
               value={prUrlDraft}
-              onChange={(e) => setPrUrlDraft(e.target.value)}
+              onChange={(e) => {
+                dirtyPrRef.current = true;
+                setPrUrlDraft(e.target.value);
+              }}
               placeholder="URL del Pull Request (https://github.com/.../pull/...)"
               className="rounded-lg border border-border bg-bg px-3 py-2 text-xs sm:col-span-7"
             />
@@ -355,6 +418,7 @@ export function BacklogItemCard({
               <ActionButton
                 variant="primary"
                 loading={busy}
+                disabled={isLocked}
                 className="w-full"
                 onClick={() => void handleSaveDetails()}
               >
@@ -364,6 +428,9 @@ export function BacklogItemCard({
           </div>
         </div>
       )}
-    </SurfaceCard>
+    </div>
   );
+
+  if (embedded) return content;
+  return <SurfaceCard>{content}</SurfaceCard>;
 }

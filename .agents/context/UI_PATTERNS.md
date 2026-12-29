@@ -63,8 +63,11 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/radar/RadarSourcesCard.tsx` (`@tag:ui:card`) — Gestión CRUD de fuentes RSS/GitHub y simulador de newsletters.
    - `src/components/backlog/BacklogBadges.tsx` (`@tag:ui:component`) — Insignias de estado y categoría del Backlog Unificado (`Bug App`, `Idea App`, `Negocio`, `Seguridad` + técnicos).
    - `src/components/backlog/BacklogCreateModal.tsx` (`@tag:ui:modal`) — Modal de creación manual de propuesta en Backlog (soporta categorías cliente y activos opcionales).
-   - `src/components/backlog/BacklogItemCard.tsx` (`@tag:ui:card`) — Tarjeta de decisión con badge `👥 Nx reportes`, transiciones, descarte con lección opcional y editor/generador de Comanda Venom.
-   - `src/components/backlog/BacklogPage.tsx` (`@tag:ui:screen`) — Bandeja Unificada `/brain/backlog` con filtro por categoría (`Reportes App` / `Negocio` / `Técnico`), tolerancia a `assets` desactivado en Client Edition y botón 1 clic **🛡️ Auditar CVEs** (`POST /api/v1/security/scan`).
+   - `src/components/backlog/BacklogDetailModal.tsx` (`@tag:ui:modal`) — Modal de detalle completo para tarjetas Kanban con selector rápido de columna (`Por decidir` → `Hechas`, sin lanzar Venom automáticamente) y `BacklogItemCard` embebido.
+   - `src/components/backlog/BacklogKanbanBoard.tsx` (`@tag:ui:component`) — Tablero Kanban de 5 columnas (`Por decidir`, `Aprobadas`, `En curso`, `PR lista`, `Hechas`) con drag-and-drop optimista, rollback ante error y cajón opcional de descartadas.
+   - `src/components/backlog/BacklogKanbanCard.tsx` (`@tag:ui:card`) — Tarjeta Kanban compacta arrastrable con categoría, `👥 Nx`, prioridad `P0–P100`, enlace PR, indicador Comanda y avance rápido de fase.
+   - `src/components/backlog/BacklogItemCard.tsx` (`@tag:ui:card`) — Tarjeta de decisión con badge `👥 Nx reportes`, transiciones, descarte con lección opcional y editor/generador de Comanda Venom (soporta `embedded` y `defaultExpanded`).
+   - `src/components/backlog/BacklogPage.tsx` (`@tag:ui:screen`) — Bandeja Unificada `/brain/backlog` con selector **Kanban | Lista** persistido en `localStorage`, filtro por categoría (`Reportes App` / `Negocio` / `Técnico`), tolerancia a `assets` desactivado en Client Edition y botón 1 clic **🛡️ Auditar CVEs** (`POST /api/v1/security/scan`).
    - `src/components/assets/AssetReposCard.tsx` (`@tag:ui:card`) — Gestor de repositorios Git vinculados (`repo_refs`) y botón de sincronización `[AUTO-GIT]` a 0 €.
    - `src/components/public/LeadRequestForm.tsx` (`@tag:ui:component`) — Formulario comercial autenticado con correo bloqueado al JWT verificado (exige cuenta para evitar spam).
    - `src/components/clients/ClientProjectAdminCard.tsx` (`@tag:ui:card`) — Ficha comercial Owner de cliente contratado (`service_name`, `venom_version`, `control_panel_url` y accesos a `/portal`).
@@ -103,6 +106,6 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
 
 ### DialogModal (`@tag:ui:modal`)
 - **Importación:** `import { DialogModal } from '@/components/ui/DialogModal';`
-- **Props:** `{ open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; }`
-- **Regla Mandatoria:** Envoltorio canónico de modal web para formularios de creación y edición. Respeta estrictamente las props declaradas ({ open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; }); NO pases props inexistentes como `footer`.
+- **Props:** `{ open: boolean; title: string; description?: string; size?: 'md' | 'xl'; onClose: () => void; children: ReactNode; }`
+- **Regla Mandatoria:** Envoltorio canónico de modal web para formularios de creación y edición (incluye scroll vertical interno `max-h-[90vh]`, cierre con `Escape` y clic en backdrop). Respeta estrictamente las props declaradas ({ open: boolean; title: string; description?: string; size?: 'md' | 'xl'; onClose: () => void; children: ReactNode; }); NO pases props inexistentes como `footer`.
 
