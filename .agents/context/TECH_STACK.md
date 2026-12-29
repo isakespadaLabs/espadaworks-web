@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.8 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 Cerebro Vivo + **Skills Declarativas `brain_skills` + Cliente MCP Dinámico `brain_mcp_servers`** + Buzones IMAP `0–100` + Instagram Híbrido + Golden Evals Jaccard + Backup/Restore 3-2-1)
+> **Versión:** 2.9 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 + **Client Edition `BRAIN_EDITION=client` + `/brain/mailboxes` + Cristal 3D Venom + Backlog Feedback App & 🛡️ Auditar CVEs + Tiers Venom** + Skills + MCP + Buzones IMAP `0–100`)
 
 ---
 
@@ -35,7 +35,7 @@
 - **Auth SSR:** gestionada por Supabase Auth vía `@supabase/ssr`. El middleware protege `/brain/*` antes de renderizar cualquier vista privada.
 - **Lecturas protegidas por RLS:** `labs-web` puede leer vistas/tablas permitidas de Supabase usando el JWT de sesión.
 - **Acciones inteligentes y operaciones del motor:** `labs-web` invoca la API REST de `labs-brain` vía `src/lib/brain/` enviando `Authorization: Bearer <access_token>`.
-- **Zero Secrets Leak:** solo usa `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `NEXT_PUBLIC_BRAIN_API_URL`. Jamás almacena `SUPABASE_SERVICE_ROLE_KEY` ni claves de Gemini.
+- **Zero Secrets Leak:** solo usa `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_BRAIN_API_URL` y las variables opcionales de edición/marca en runtime (`BRAIN_EDITION=founder|client`, `BRAIN_BRAND_NAME`). Jamás almacena `SUPABASE_SERVICE_ROLE_KEY` ni claves de IA.
 
 ---
 
@@ -60,7 +60,7 @@ labs-web/
 ├── tsconfig.json
 ├── .env.example
 └── src/
-    ├── middleware.ts             # Protección SSR de /brain/* (y futuro /portal/*)
+    ├── middleware.ts             # Protección SSR de /brain/*, /portal/* y /preview/* (bloquea rutas agencia en BRAIN_EDITION=client)
     ├── lib/                      # Capa de datos y clientes (sin UI)
     │   ├── utils.ts              # Helper cn() (clsx + tailwind-merge)
     │   ├── supabase/
@@ -165,17 +165,19 @@ labs-web/
         ├── globals.css
         ├── icon.jpg              # Favicon oficial EspadaWorks
         ├── layout.tsx
-        ├── page.tsx              # Renderiza <LandingPage />
+        ├── page.tsx              # Renderiza <LandingPage /> (redirige a /brain en runtime si BRAIN_EDITION=client)
         ├── robots.ts             # Bloquea /brain, /portal y /login en buscadores
         ├── login/
-        │   └── page.tsx          # Renderiza <LoginPage />
+        │   └── page.tsx          # Renderiza <LoginPage edition brandName /> (privado sin registro en Client Edition)
         ├── preview/
-        │   └── [token]/page.tsx  # Renderiza <PublicPreviewPage /> (sin login, WhatsApp)
+        │   └── [token]/page.tsx  # Renderiza <PublicPreviewPage /> (sin login, WhatsApp; bloqueado en Client Edition)
         ├── brain/
-        │   ├── layout.tsx        # Verifica getOwnerSession() -> <BrainShell>
-        │   ├── page.tsx          # Renderiza <BrainDashboardPage />
+        │   ├── layout.tsx        # Verifica getOwnerSession() -> <BrainShell initialEdition initialBrandName>
+        │   ├── page.tsx          # Renderiza <BrainDashboardPage /> (badge edición + acceso Cristal 3D Venom)
         │   ├── assistant/
         │   │   └── page.tsx      # Renderiza <AssistantPage /> dentro de <Suspense> (deep-links ?tab=mcp&preset=...)
+        │   ├── mailboxes/
+        │   │   └── page.tsx      # Página dedicada de Buzones IMAP (Founder y Client Edition)
         │   ├── presales/
         │   │   └── page.tsx      # Renderiza <PresalesStudioPage />
         │   ├── inbox/
