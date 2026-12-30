@@ -16,9 +16,10 @@ const statusMap: Record<
   proposed: { label: 'Por decidir', tone: 'warning' },
   approved: { label: 'Aprobada', tone: 'info' },
   in_progress: { label: 'En curso', tone: 'info' },
-  pr_ready: { label: 'PR listo', tone: 'success' },
+  pr_ready: { label: 'PR lista', tone: 'success' },
+  in_testing: { label: 'En pruebas', tone: 'info' },
   done: { label: 'Hecha', tone: 'success' },
-  dismissed: { label: 'Descartada', tone: 'neutral' },
+  dismissed: { label: 'Ignorada', tone: 'neutral' },
 };
 
 const kindMap: Record<

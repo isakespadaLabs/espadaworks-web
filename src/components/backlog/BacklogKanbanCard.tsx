@@ -37,7 +37,8 @@ const NEXT_STATUS_ACTION: Partial<
   proposed: { status: 'approved', label: 'Aprobar' },
   approved: { status: 'in_progress', label: 'En curso' },
   in_progress: { status: 'pr_ready', label: 'PR lista' },
-  pr_ready: { status: 'done', label: 'Hecha' },
+  pr_ready: { status: 'in_testing', label: 'En pruebas' },
+  in_testing: { status: 'done', label: 'Hecha' },
   dismissed: { status: 'proposed', label: 'Reabrir' },
 };
 

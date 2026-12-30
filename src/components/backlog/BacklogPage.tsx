@@ -27,16 +27,17 @@ const STATUS_LABEL_BY_KEY: Record<BacklogItemStatus, string> = {
   approved: 'Aprobadas',
   in_progress: 'En curso',
   pr_ready: 'PR lista',
+  in_testing: 'En pruebas',
   done: 'Hechas',
-  dismissed: 'Descartadas',
+  dismissed: 'Ignoradas',
 };
 
 const tabDefs: Array<{ key: BacklogTab; label: string; statuses: BacklogItemStatus[] }> = [
   { key: 'proposed', label: 'Por decidir', statuses: ['proposed'] },
   { key: 'approved', label: 'Aprobadas', statuses: ['approved'] },
-  { key: 'active', label: 'En curso / PR', statuses: ['in_progress', 'pr_ready'] },
+  { key: 'active', label: 'En curso / PR / Pruebas', statuses: ['in_progress', 'pr_ready', 'in_testing'] },
   { key: 'done', label: 'Hechas', statuses: ['done'] },
-  { key: 'dismissed', label: 'Descartadas', statuses: ['dismissed'] },
+  { key: 'dismissed', label: 'Ignoradas', statuses: ['dismissed'] },
 ];
 
 export function BacklogPage() {
@@ -324,7 +325,7 @@ export function BacklogPage() {
               className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-fg-muted transition hover:text-fg"
             >
               {showDismissedKanban ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-              Descartadas ({dismissedCount})
+              Ignoradas ({dismissedCount})
             </button>
           </div>
         )}

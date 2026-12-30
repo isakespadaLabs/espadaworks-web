@@ -13,6 +13,7 @@ import {
   ChevronUp,
   Copy,
   ExternalLink,
+  FlaskConical,
   GitPullRequest,
   Play,
   Sparkles,
@@ -263,29 +264,25 @@ export function BacklogItemCard({
           {item.status === 'in_progress' && (
             <ActionButton loading={busy} disabled={isLocked} onClick={() => void transition('pr_ready')}>
               <GitPullRequest className="h-3.5 w-3.5" />
-              PR listo
+              PR lista
             </ActionButton>
           )}
-          {(item.status === 'approved' || item.status === 'in_progress' || item.status === 'pr_ready') && (
-            <ActionButton
-              variant="secondary"
-              loading={busy}
-              disabled={isLocked}
-              onClick={() => void transition('done')}
-            >
+          {item.status === 'pr_ready' && (
+            <ActionButton loading={busy} disabled={isLocked} onClick={() => void transition('in_testing')}>
+              <FlaskConical className="h-3.5 w-3.5" />
+              En pruebas
+            </ActionButton>
+          )}
+          {(item.status === 'approved' || item.status === 'in_progress' || item.status === 'pr_ready' || item.status === 'in_testing') && (
+            <ActionButton variant="secondary" loading={busy} disabled={isLocked} onClick={() => void transition('done')}>
               <Check className="h-3.5 w-3.5" />
               Hecha
             </ActionButton>
           )}
           {item.status !== 'dismissed' && item.status !== 'done' && (
-            <ActionButton
-              variant="ghost"
-              loading={busy}
-              disabled={isLocked}
-              onClick={() => setShowDismiss((v) => !v)}
-            >
+            <ActionButton variant="ghost" loading={busy} disabled={isLocked} onClick={() => setShowDismiss((v) => !v)}>
               <XCircle className="h-3.5 w-3.5" />
-              Descartar
+              Ignorar
             </ActionButton>
           )}
           {item.status === 'dismissed' && (
@@ -353,7 +350,7 @@ export function BacklogItemCard({
                 })
               }
             >
-              Confirmar descarte
+              Confirmar ignorar
             </ActionButton>
             <ActionButton variant="ghost" onClick={() => setShowDismiss(false)}>
               Cancelar

@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { DialogModal } from '@/components/ui/DialogModal';
 import type { BacklogItem, BacklogItemStatus } from '@/lib/brain/brain.schemas';
 import { BacklogItemCard } from './BacklogItemCard';
-import { KANBAN_COLUMNS } from './BacklogKanbanBoard';
+import { DISMISSED_KANBAN_COLUMN, KANBAN_COLUMNS } from './BacklogKanbanBoard';
 
 interface BacklogDetailModalProps {
   item: BacklogItem | null;
@@ -57,7 +57,7 @@ export function BacklogDetailModal({
             Mover columna (sin lanzar Venom automáticamente)
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {KANBAN_COLUMNS.map((col) => {
+            {[...KANBAN_COLUMNS, DISMISSED_KANBAN_COLUMN].map((col) => {
               const active = item.status === col.status;
               return (
                 <button

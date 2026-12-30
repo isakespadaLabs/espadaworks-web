@@ -347,6 +347,7 @@ export const backlogStatusSchema = z.enum([
   'approved',
   'in_progress',
   'pr_ready',
+  'in_testing',
   'done',
   'dismissed',
 ]);
