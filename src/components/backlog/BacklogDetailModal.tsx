@@ -15,6 +15,7 @@ import { KANBAN_COLUMNS } from './BacklogKanbanBoard';
 interface BacklogDetailModalProps {
   item: BacklogItem | null;
   assetName: string | null;
+  isCto?: boolean;
   moving: boolean;
   onClose: () => void;
   onMoveStatus: (item: BacklogItem, targetStatus: BacklogItemStatus) => Promise<void>;
@@ -25,6 +26,7 @@ interface BacklogDetailModalProps {
 export function BacklogDetailModal({
   item,
   assetName,
+  isCto = false,
   moving,
   onClose,
   onMoveStatus,
@@ -81,6 +83,7 @@ export function BacklogDetailModal({
           key={item.id}
           item={item}
           assetName={assetName}
+          isCto={isCto}
           embedded
           defaultExpanded={item.venom_spec_md.trim().length > 0}
           externalBusy={moving}

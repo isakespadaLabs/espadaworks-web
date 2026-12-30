@@ -18,6 +18,7 @@ import type { DragEvent } from 'react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import type { BacklogItem, BacklogItemStatus } from '@/lib/brain/brain.schemas';
 import { BacklogKindBadge, toSafeHttpUrl } from './BacklogBadges';
+import { extractBacklogGovernance } from '@/lib/brain/governance.schemas';
 
 interface BacklogKanbanCardProps {
   item: BacklogItem;
@@ -65,6 +66,7 @@ export function BacklogKanbanCard({
   const isChangelogPublic = item.app_metadata?.changelog_is_public === true;
   const targetVersion =
     typeof item.app_metadata?.target_version === 'string' ? item.app_metadata.target_version.trim() : '';
+  const gov = extractBacklogGovernance(item);
 
   return (
     <div
@@ -90,6 +92,16 @@ export function BacklogKanbanCard({
             <StatusBadge tone={item.status === 'done' ? 'success' : 'warning'}>
               📣 {targetVersion || 'Changelog'}
             </StatusBadge>
+          )}
+          {gov.requiresCtoApproval && !gov.ctoApprovedAt && (
+            <StatusBadge tone="danger">🔒 CTO</StatusBadge>
+          )}
+          {gov.requiresCtoApproval && gov.ctoApprovedAt && (
+            <StatusBadge tone="success">✅ CTO</StatusBadge>
+          )}
+          {gov.hasDoubts && <StatusBadge tone="warning">❓ Duda IA</StatusBadge>}
+          {gov.executionTarget === 'human_manual' && (
+            <StatusBadge tone="neutral">👤 Manual</StatusBadge>
           )}
         </div>
 

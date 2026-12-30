@@ -66,6 +66,8 @@ export function BacklogChangelogCard({
     onBusyChange?.(saving || translating);
   }, [saving, translating, onBusyChange]);
 
+  useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
+
   const hasAllTargets = (['en', 'de', 'pt', 'ja'] as const).every((l) =>
     meta.translatedLangs.includes(l),
   );

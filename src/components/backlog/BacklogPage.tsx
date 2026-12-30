@@ -42,6 +42,7 @@ const tabDefs: Array<{ key: BacklogTab; label: string; statuses: BacklogItemStat
 export function BacklogPage() {
   const [items, setItems] = useState<BacklogItem[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
+  const [isCto, setIsCto] = useState(false);
   const [viewMode, setViewMode] = useState<BacklogViewMode>('list');
   const [tab, setTab] = useState<BacklogTab>('proposed');
   const [showDismissedKanban, setShowDismissedKanban] = useState(false);
@@ -86,10 +87,12 @@ export function BacklogPage() {
     setLoading(true);
     if (!opts?.preserveAlerts) setError(null);
     try {
-      const [fetchedItems, fetchedAssets] = await Promise.all([
+      const [fetchedItems, fetchedAssets, caps] = await Promise.all([
         brainApi.listBacklogItems({ limit: 150 }),
         brainApi.listAssets().catch(() => []),
+        brainApi.getSystemCapabilities().catch(() => null),
       ]);
+      if (caps && typeof caps.isCto === 'boolean') setIsCto(caps.isCto);
       setItems((prev) => {
         const prevById = new Map(prev.map((i) => [i.id, i]));
         return fetchedItems
@@ -391,6 +394,7 @@ export function BacklogPage() {
               key={item.id}
               item={item}
               assetName={item.asset_id ? (assetNameById.get(item.asset_id) ?? null) : null}
+              isCto={isCto}
               onUpdated={handleUpdated}
               onDeleted={handleDeleted}
             />
@@ -408,6 +412,7 @@ export function BacklogPage() {
       <BacklogDetailModal
         item={selectedItem}
         assetName={selectedItem?.asset_id ? (assetNameById.get(selectedItem.asset_id) ?? null) : null}
+        isCto={isCto}
         moving={selectedItem ? movingIds.has(selectedItem.id) : false}
         onClose={() => setSelectedItemId(null)}
         onMoveStatus={handleMoveStatus}

@@ -28,10 +28,12 @@ import { brainApi } from '@/lib/brain/brain.client';
 import type { BacklogItem, BacklogItemStatus } from '@/lib/brain/brain.schemas';
 import { BacklogKindBadge, BacklogStatusBadge, toSafeHttpUrl } from './BacklogBadges';
 import { BacklogChangelogCard } from './BacklogChangelogCard';
+import { BacklogGovernanceCard } from './BacklogGovernanceCard';
 
 interface BacklogItemCardProps {
   item: BacklogItem;
   assetName: string | null;
+  isCto?: boolean;
   embedded?: boolean;
   defaultExpanded?: boolean;
   externalBusy?: boolean;
@@ -41,14 +43,7 @@ interface BacklogItemCardProps {
 }
 
 export function BacklogItemCard({
-  item,
-  assetName,
-  embedded = false,
-  defaultExpanded = false,
-  externalBusy = false,
-  onBusyChange,
-  onUpdated,
-  onDeleted,
+  item, assetName, isCto = false, embedded = false, defaultExpanded = false, externalBusy = false, onBusyChange, onUpdated, onDeleted,
 }: BacklogItemCardProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [showDismiss, setShowDismiss] = useState(false);
@@ -79,15 +74,19 @@ export function BacklogItemCard({
 
   const [busy, setBusy] = useState(false);
   const [generatingSpec, setGeneratingSpec] = useState(false);
+  const [governanceBusy, setGovernanceBusy] = useState(false);
   const [changelogBusy, setChangelogBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isLocked = busy || generatingSpec || changelogBusy || externalBusy;
+  const anySubBusy = governanceBusy || changelogBusy;
+  const isLocked = busy || generatingSpec || anySubBusy || externalBusy;
 
   useEffect(() => {
-    onBusyChange?.(busy || generatingSpec || changelogBusy);
-  }, [busy, generatingSpec, changelogBusy, onBusyChange]);
+    onBusyChange?.(busy || generatingSpec || anySubBusy);
+  }, [busy, generatingSpec, anySubBusy, onBusyChange]);
+
+  useEffect(() => () => onBusyChange?.(false), [onBusyChange]);
 
   const safeSourceUrl = toSafeHttpUrl(item.source_url);
   const safePrUrl = toSafeHttpUrl(item.pr_url);
@@ -431,12 +430,8 @@ export function BacklogItemCard({
         </div>
       )}
 
-      <BacklogChangelogCard
-        item={item}
-        externalBusy={busy || generatingSpec || externalBusy}
-        onBusyChange={setChangelogBusy}
-        onUpdated={onUpdated}
-      />
+      <BacklogGovernanceCard item={item} isCto={isCto} externalBusy={busy || generatingSpec || changelogBusy || externalBusy} onBusyChange={setGovernanceBusy} onUpdated={onUpdated} />
+      <BacklogChangelogCard item={item} externalBusy={busy || generatingSpec || governanceBusy || externalBusy} onBusyChange={setChangelogBusy} onUpdated={onUpdated} />
     </div>
   );
 

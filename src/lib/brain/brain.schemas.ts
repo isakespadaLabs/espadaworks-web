@@ -8,6 +8,9 @@ export const systemCapabilitiesSchema = z.object({
   enabledModules: z.array(z.string()),
   agencyPackEnabled: z.boolean(),
   venomMonitorUrl: z.string().nullable(),
+  isCto: z.boolean().optional(),
+  ctoConfigured: z.boolean().optional(),
+  venomMergePolicy: z.enum(['owner_or_cto', 'cto_only']).optional(),
 });
 
 export const deepHealthSchema = z.object({
@@ -385,7 +388,6 @@ export type BacklogItem = z.infer<typeof backlogItemSchema>;
 
 export const clientLeadStatusSchema = z.enum(['pending', 'contacted', 'approved', 'rejected']);
 export const clientProjectStatusSchema = z.enum(['onboarding', 'active', 'paused', 'archived']);
-
 export const clientLeadSchema = z.object({
   id: z.string().uuid(),
   full_name: z.string(),
@@ -425,20 +427,11 @@ export const clientProjectSchema = z.object({
   updated_at: z.string(),
 });
 
-export const adminClientProjectSchema = clientProjectSchema.extend({
-  members: z.array(clientMemberSchema).default([]),
-});
-
+export const adminClientProjectSchema = clientProjectSchema.extend({ members: z.array(clientMemberSchema).default([]) });
 export const osvScanReportSchema = z.object({
-  scannedAt: z.string(),
-  reposScanned: z.number(),
-  reposWithoutLockfile: z.array(z.string()),
-  packagesChecked: z.number(),
-  vulnerabilitiesFound: z.number(),
-  newRadarItemsCreated: z.number(),
-  newBacklogItemsCreated: z.number().optional(),
-  alertsSent: z.number(),
-  errors: z.array(z.string()),
+  scannedAt: z.string(), reposScanned: z.number(), reposWithoutLockfile: z.array(z.string()),
+  packagesChecked: z.number(), vulnerabilitiesFound: z.number(), newRadarItemsCreated: z.number(),
+  newBacklogItemsCreated: z.number().optional(), alertsSent: z.number(), errors: z.array(z.string()),
 });
 
 export type OsvScanReport = z.infer<typeof osvScanReportSchema>;

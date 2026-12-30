@@ -44,6 +44,7 @@ import {
   type UrlVerdictCode,
 } from './brain.schemas';
 import { portalBrainClient } from './portal.client';
+import { backlogGovernanceClient } from './governance.schemas';
 import {
   translateBacklogChangelogResultSchema,
   type BacklogChangelogPatch,
@@ -444,4 +445,5 @@ export const brainApi = {
     ),
 
   ...portalBrainClient,
+  ...backlogGovernanceClient,
 };
