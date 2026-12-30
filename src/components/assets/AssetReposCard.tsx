@@ -6,7 +6,7 @@
  */
 'use client';
 
-import { GitBranch, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { GitBranch, Lock, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { ActionButton } from '@/components/ui/ActionButton';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -16,10 +16,17 @@ import type { Asset, RepoRef } from '@/lib/brain/brain.schemas';
 
 interface AssetReposCardProps {
   asset: Asset;
+  canManageRepos?: boolean;
+  isClientEdition?: boolean;
   onSynced: () => Promise<void>;
 }
 
-export function AssetReposCard({ asset, onSynced }: AssetReposCardProps) {
+export function AssetReposCard({
+  asset,
+  canManageRepos = false,
+  isClientEdition = false,
+  onSynced,
+}: AssetReposCardProps) {
   const [label, setLabel] = useState('');
   const [url, setUrl] = useState('');
   const [branch, setBranch] = useState('main');
@@ -116,15 +123,22 @@ export function AssetReposCard({ asset, onSynced }: AssetReposCardProps) {
           </p>
         </div>
 
-        <ActionButton
-          variant="primary"
-          loading={syncing}
-          disabled={asset.repo_refs.length === 0}
-          onClick={() => void handleSyncNow()}
-        >
-          <RefreshCw className="h-4 w-4" />
-          Sincronizar Git (0 €)
-        </ActionButton>
+        {canManageRepos ? (
+          <ActionButton
+            variant="primary"
+            loading={syncing}
+            disabled={asset.repo_refs.length === 0}
+            onClick={() => void handleSyncNow()}
+          >
+            <RefreshCw className="h-4 w-4" />
+            Sincronizar Git (0 €)
+          </ActionButton>
+        ) : (
+          <StatusBadge tone="neutral">
+            <Lock className="h-3 w-3" />
+            Gestionado por CTO
+          </StatusBadge>
+        )}
       </div>
 
       {error && (
@@ -155,56 +169,70 @@ export function AssetReposCard({ asset, onSynced }: AssetReposCardProps) {
                 </div>
                 <div className="truncate font-mono text-[11px] text-fg-muted">{repo.url}</div>
               </div>
-              <ActionButton
-                variant="ghost"
-                loading={saving}
-                onClick={() => void handleRemoveRepo(idx)}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </ActionButton>
+              {canManageRepos && (
+                <ActionButton
+                  variant="ghost"
+                  loading={saving}
+                  onClick={() => void handleRemoveRepo(idx)}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </ActionButton>
+              )}
             </div>
           ))}
         </div>
       )}
 
-      <form onSubmit={(e) => void handleAddRepo(e)} className="grid gap-2.5 md:grid-cols-12">
-        <input
-          type="text"
-          required
-          placeholder="Etiqueta (ej. Venom Core)"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          className="rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-3"
-        />
-        <input
-          type="url"
-          required
-          placeholder="https://github.com/org/repo"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          className="rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-4"
-        />
-        <input
-          type="text"
-          placeholder="Rama (main)"
-          value={branch}
-          onChange={(e) => setBranch(e.target.value)}
-          className="rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-1"
-        />
-        <input
-          type="text"
-          placeholder="Ruta local opc. (ej. ../la-churreria)"
-          value={localPath}
-          onChange={(e) => setLocalPath(e.target.value)}
-          className="rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-2"
-        />
-        <div className="md:col-span-2">
-          <ActionButton type="submit" variant="secondary" loading={saving} className="w-full">
-            <Plus className="h-3.5 w-3.5" />
-            Vincular
-          </ActionButton>
-        </div>
-      </form>
+      {canManageRepos && (
+        <form onSubmit={(e) => void handleAddRepo(e)} className="grid gap-2.5 md:grid-cols-12">
+          <input
+            type="text"
+            required
+            placeholder="Etiqueta (ej. App Móvil / Web)"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            className="rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-3"
+          />
+          <input
+            type="url"
+            required
+            placeholder="https://github.com/org/repo"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            className={
+              isClientEdition
+                ? 'rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-5'
+                : 'rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-4'
+            }
+          />
+          <input
+            type="text"
+            placeholder="Rama (main)"
+            value={branch}
+            onChange={(e) => setBranch(e.target.value)}
+            className={
+              isClientEdition
+                ? 'rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-2'
+                : 'rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-1'
+            }
+          />
+          {!isClientEdition && (
+            <input
+              type="text"
+              placeholder="Ruta local opc. (ej. ../repo)"
+              value={localPath}
+              onChange={(e) => setLocalPath(e.target.value)}
+              className="rounded-lg border border-border bg-bg px-3 py-2 text-xs md:col-span-2"
+            />
+          )}
+          <div className="md:col-span-2">
+            <ActionButton type="submit" variant="secondary" loading={saving} className="w-full">
+              <Plus className="h-3.5 w-3.5" />
+              Vincular
+            </ActionButton>
+          </div>
+        </form>
+      )}
     </SurfaceCard>
   );
 }

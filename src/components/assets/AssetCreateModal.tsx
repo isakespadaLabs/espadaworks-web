@@ -78,8 +78,8 @@ export function AssetCreateModal({ open, onClose, onCreated }: AssetCreateModalP
     <DialogModal
       open={open}
       onClose={onClose}
-      title="Nuevo activo en cartera"
-      description="Los activos son registros 100% editables que alimentan el Context Pack de Labs Brain."
+      title="Nuevo activo"
+      description="Los activos son registros 100% editables que alimentan la Memoria Viva y el Context Pack de tu Brain."
     >
       {error && (
         <div className="mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
@@ -99,7 +99,7 @@ export function AssetCreateModal({ open, onClose, onCreated }: AssetCreateModalP
                 setName(nextName);
                 if (!slugTouched) setSlug(autoSlug(nextName));
               }}
-              placeholder="Ej. Venom"
+              placeholder="Ej. App Móvil o Web"
               className="w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm outline-none focus:border-accent"
             />
           </div>
@@ -112,7 +112,7 @@ export function AssetCreateModal({ open, onClose, onCreated }: AssetCreateModalP
                 setSlugTouched(true);
                 setSlug(e.target.value);
               }}
-              placeholder="venom"
+              placeholder="mi-producto"
               className="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm outline-none focus:border-accent"
             />
           </div>

@@ -27,6 +27,8 @@ export function AssetDetailPage({ slug }: { slug: string }) {
   const [lessons, setLessons] = useState<BrainLesson[]>([]);
   const [pack, setPack] = useState<ContextPack | null>(null);
   const [allowPrivatePreview, setAllowPrivatePreview] = useState(false);
+  const [canManageRepos, setCanManageRepos] = useState(false);
+  const [isClientEdition, setIsClientEdition] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,17 +51,23 @@ export function AssetDetailPage({ slug }: { slug: string }) {
     try {
       const loadedAsset = await brainApi.getAsset(slug);
       setAsset(loadedAsset);
-      const [loadedBlocks, loadedLessons, preview] = await Promise.all([
+      const [loadedBlocks, loadedLessons, preview, caps] = await Promise.all([
         brainApi.listContextBlocks(loadedAsset.id),
         brainApi.listLessons(loadedAsset.id),
         brainApi.previewContextPack({
           assetSlug: slug,
           allowPrivateData: allowPrivatePreview,
         }),
+        brainApi.getSystemCapabilities().catch(() => null),
       ]);
       setBlocks(loadedBlocks);
       setLessons(loadedLessons);
       setPack(preview);
+      if (caps) {
+        const clientMode = caps.edition === 'client';
+        setIsClientEdition(clientMode);
+        setCanManageRepos(!clientMode || caps.isCto === true);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error cargando detalle del activo');
     } finally {
@@ -157,7 +165,14 @@ export function AssetDetailPage({ slug }: { slug: string }) {
         </SurfaceCard>
       )}
 
-      {asset && <AssetReposCard asset={asset} onSynced={loadAll} />}
+      {asset && (
+        <AssetReposCard
+          asset={asset}
+          canManageRepos={canManageRepos}
+          isClientEdition={isClientEdition}
+          onSynced={loadAll}
+        />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-6">

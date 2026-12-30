@@ -42,10 +42,9 @@ interface BrainShellProps {
   children: ReactNode;
 }
 
-const CORE_DEFAULT_MODULES = ['assistant', 'backlog', 'mailbox', 'skills', 'mcp', 'feedback', 'security'];
+const CORE_DEFAULT_MODULES = ['assistant', 'backlog', 'assets', 'mailbox', 'skills', 'mcp', 'feedback', 'security'];
 const FOUNDER_DEFAULT_MODULES = [
   ...CORE_DEFAULT_MODULES,
-  'assets',
   'analyzer',
   'radar',
   'presales',

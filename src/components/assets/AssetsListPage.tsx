@@ -66,8 +66,8 @@ export function AssetsListPage() {
         <SurfaceCard className="py-12 text-center">
           <p className="text-sm font-medium">Aún no hay activos registrados</p>
           <p className="mt-1 text-xs text-fg-muted">
-            Crea tu primer activo (por ejemplo Venom o cualquier proyecto en cartera) para
-            empezar a construir la Memoria Viva.
+            Crea tu primer activo (por ejemplo tu app, tu web o una línea de negocio) para empezar a
+            construir la Memoria Viva.
           </p>
           <div className="mt-4">
             <ActionButton onClick={() => setModalOpen(true)}>
