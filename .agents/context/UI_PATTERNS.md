@@ -1,7 +1,7 @@
 # 🎨 Patrones de Diseño y Componentes Canónicos — `labs-web` (UI_PATTERNS.md)
 
 > **Guía canónica AI-First de interfaz de usuario para `labs-web`.**
-> **Versión:** 0.4 (Identidad propia 100% web, independiente de Gordite, optimizada para el indexador de `la-churreria` y Client-Ready by Design).
+> **Versión:** 0.5 (Identidad propia 100% web, independiente de Gordite, optimizada para el indexador de `la-churreria`, white-label dinámico y Client-Ready by Design).
 
 ---
 
@@ -68,7 +68,7 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/backlog/BacklogKanbanCard.tsx` (`@tag:ui:card`) — Tarjeta Kanban compacta arrastrable con categoría, `👥 Nx`, prioridad `P0–P100`, insignia `📣 Changelog/versión`, enlace PR, indicador Comanda y avance rápido de fase.
    - `src/components/backlog/BacklogChangelogCard.tsx` (`@tag:ui:card`) — Panel desplegable de Changelog público multi-idioma (toggle público, versión objetivo, título/descripción pública ES, vista previa ES/EN/DE/PT/JA y botón 1 clic `Traducir 5 idiomas (0 €)`).
    - `src/components/backlog/BacklogGovernanceCard.tsx` (`@tag:ui:card`) — Panel de gobernanza CTO de alto impacto (firma/solicitud de visto bueno técnico EspadaWorks, ámbito técnico, ejecutor IA/Híbrido/Manual y selección en 1 clic de `decision_proposals` ante dudas IA).
-   - `src/components/backlog/BacklogItemCard.tsx` (`@tag:ui:card`) — Tarjeta de decisión con badge `👥 Nx reportes`, transiciones, descarte con lección opcional, `BacklogChangelogCard` y editor/generador de Comanda Venom (soporta `embedded` y `defaultExpanded`).
+   - `src/components/backlog/BacklogItemCard.tsx` (`@tag:ui:card`) — Tarjeta de decisión con badge `👥 Nx reportes`, transiciones, descarte con lección opcional, `BacklogGovernanceCard` (`isCto` fail-closed), `BacklogChangelogCard` (con estados ocupados independientes) y editor/generador de Comanda Venom (soporta `embedded` y `defaultExpanded`).
    - `src/components/backlog/BacklogPage.tsx` (`@tag:ui:screen`) — Bandeja Unificada `/brain/backlog` con selector **Kanban | Lista** persistido en `localStorage`, filtro por categoría (`Reportes App` / `Negocio` / `Técnico`), tolerancia a `assets` desactivado en Client Edition y botón 1 clic **🛡️ Auditar CVEs** (`POST /api/v1/security/scan`).
    - `src/components/assets/AssetReposCard.tsx` (`@tag:ui:card`) — Gestor de repositorios Git vinculados (`repo_refs`) y botón de sincronización `[AUTO-GIT]` a 0 €.
    - `src/components/public/LeadRequestForm.tsx` (`@tag:ui:component`) — Formulario comercial autenticado con correo bloqueado al JWT verificado (exige cuenta para evitar spam).
@@ -79,7 +79,7 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/assistant/LivingBrainPanel.tsx` (`@tag:ui:panel`) — Panel de Capa 6 en `/brain/assistant`: pestañas *Aprobaciones*, ***Skills***, ***MCP***, *Working Memory*, *Memoria Episódica* y *Tiers IA*, más acciones rápidas **`Backup JSON`** (descarga 1 clic) y **`Restaurar`** (abre `BackupRestoreModal.tsx`).
    - `src/components/assistant/SkillsTab.tsx` (`@tag:ui:component`) — Gestor de Skills Declarativas (`brain_skills`) con filtros por estado/privacidad, pausa/activación, borrado, apertura de editor e importar/exportar Packs JSON `public_safe`.
    - `src/components/assistant/SkillEditorForm.tsx` (`@tag:ui:form`) — Editor Markdown de playbooks declarativos con normalización de slug (sin guion final en 80 chars), clamping de `allowed_tools`, nota de convención `{{NOMBRE_VARIABLE}}`, selector `public_safe`/`private_only` y toggle `requires_approval`.
-   - `src/components/assistant/McpServersTab.tsx` (`@tag:ui:component`) — Pestaña autoservicio de servidores MCP dinámicos (`brain_mcp_servers`) con sincronización en vivo, pausa/activación, eliminación e inspector desplegable del catálogo de herramientas (`Lectura` vs `Escritura · HITL`).
+   - `src/components/assistant/McpServersTab.tsx` (`@tag:ui:component`) — Pestaña autoservicio de servidores MCP dinámicos (`brain_mcp_servers`) con sincronización en vivo, pausa/activación, eliminación, enlace directo **`Abrir Cristal 3D`** para servidores Venom e inspector desplegable del catálogo de herramientas (`Lectura` vs `Escritura · HITL`).
    - `src/components/assistant/McpServerForm.tsx` (`@tag:ui:form`) — Formulario de alta/edición de servidor MCP remoto con presets (Stripe, Notion, Linear, Zapier MCP, MCP propio), cifrado AES-256-GCM (exigiendo nuevo secreto al cruzar `custom_headers` ↔ `bearer`/`api_key_header`), política HITL y privacidad `public_safe`/`private_only`.
    - `src/components/assistant/ApprovalsTab.tsx` (`@tag:ui:component`) — Lista de aprobaciones *Interrupt-and-Resume* con filtro pendientes/historial, badges de estado y botones de ejecución/descarte.
    - `src/components/assistant/BackupRestoreModal.tsx` (`@tag:ui:modal`) — Modal de recuperación de desastres en 2 pasos: subida de snapshot `.json` → verificación `dry_run` (SHA-256 y conteo por tabla incl. `brain_skills`) → confirmación explícita con regeneración de embeddings `0 €`.

@@ -1,8 +1,8 @@
 # 🏷️ Taxonomía Oficial de @tags Semánticos
 
 > **Generado automáticamente por La Churrería (El Arquitecto)**
-> **Última sincronización:** 2026-12-29 12:53:39 UTC
-> **Cobertura de Indexación:** 103 archivos analizados (100% clasificados con tríada completa)
+> **Última sincronización:** 2026-12-30 11:33:51 UTC
+> **Cobertura de Indexación:** 118 archivos analizados (100% clasificados con tríada completa)
 
 ---
 
@@ -11,14 +11,15 @@
 | Tag | Archivos Asociados | Ejemplo |
 | :--- | :--- | :--- |
 | `@tag:api:client` | **9** (assistant.client.ts, brain.client.ts, evals.client.ts...) | `assistant.client.ts` |
-| `@tag:api:schema` | **1** (brain.schemas.ts) | `brain.schemas.ts` |
-| `@tag:core:module` | **6** (robots.ts, brain.http.ts, client.ts...) | `robots.ts` |
+| `@tag:api:route` | **6** (route.ts, route.ts, route.ts...) | `route.ts` |
+| `@tag:api:schema` | **3** (brain.schemas.ts, changelog.schemas.ts, governance.schemas.ts) | `brain.schemas.ts` |
+| `@tag:core:module` | **8** (robots.ts, auth-mode.ts, local-session.server.ts...) | `robots.ts` |
 | `@tag:ui:button` | **2** (ActionButton.tsx, ThemeToggleButton.tsx) | `ActionButton.tsx` |
-| `@tag:ui:card` | **14** (AssetReposCard.tsx, McpServerExposureCard.tsx, BacklogItemCard.tsx...) | `AssetReposCard.tsx` |
-| `@tag:ui:component` | **24** (ApprovalsTab.tsx, AssistantMessageBubble.tsx, EpisodicMemoryTab.tsx...) | `ApprovalsTab.tsx` |
+| `@tag:ui:card` | **17** (AssetReposCard.tsx, McpServerExposureCard.tsx, BacklogChangelogCard.tsx...) | `AssetReposCard.tsx` |
+| `@tag:ui:component` | **25** (ApprovalsTab.tsx, AssistantMessageBubble.tsx, EpisodicMemoryTab.tsx...) | `ApprovalsTab.tsx` |
 | `@tag:ui:controls` | **1** (VoiceSettingsBar.tsx) | `VoiceSettingsBar.tsx` |
 | `@tag:ui:form` | **3** (McpServerForm.tsx, SkillEditorForm.tsx, RadarMailboxForm.tsx) | `McpServerForm.tsx` |
-| `@tag:ui:modal` | **7** (layout.tsx, AssetCreateModal.tsx, BackupRestoreModal.tsx...) | `DialogModal` |
+| `@tag:ui:modal` | **8** (layout.tsx, AssetCreateModal.tsx, BackupRestoreModal.tsx...) | `DialogModal` |
 | `@tag:ui:panel` | **4** (AssistantPage.tsx, LivingBrainPanel.tsx, GoldenEvalsPanel.tsx...) | `AssistantPage.tsx` |
 | `@tag:ui:screen` | **32** (page.tsx, page.tsx, page.tsx...) | `page.tsx` |
 
@@ -31,9 +32,9 @@
 | `@tag:flow:asset-git-sync` | **asset-git-sync** | **1** (AssetReposCard.tsx) |
 | `@tag:flow:assets` | **assets** | **4** (page.tsx, page.tsx...) |
 | `@tag:flow:assistant` | **assistant** | **2** (AssistantMessageBubble.tsx, assistant.client.ts) |
-| `@tag:flow:auth` | **auth** | **3** (page.tsx, LoginPage.tsx...) |
-| `@tag:flow:backlog` | **backlog** | **5** (page.tsx, BacklogBadges.tsx...) |
-| `@tag:flow:brain` | **brain** | **3** (brain.client.ts, brain.http.ts...) |
+| `@tag:flow:auth` | **auth** | **10** (route.ts, route.ts...) |
+| `@tag:flow:backlog` | **backlog** | **12** (page.tsx, BacklogBadges.tsx...) |
+| `@tag:flow:brain` | **brain** | **4** (route.ts, brain.client.ts...) |
 | `@tag:flow:brain-mcp` | **brain-mcp** | **3** (McpServerForm.tsx, McpServersTab.tsx...) |
 | `@tag:flow:brain-mcp-server` | **brain-mcp-server** | **1** (McpServerExposureCard.tsx) |
 | `@tag:flow:brain-navigation` | **brain-navigation** | **1** (BrainShell.tsx) |
@@ -79,9 +80,9 @@ Entidades de persistencia y estado que consumen los componentes:
 | `@tag:data:assets` | Entidad `assets` | **5** componentes |
 | `@tag:data:assistant` | Entidad `assistant` | **10** componentes |
 | `@tag:data:assistant_conversations` | Entidad `assistant_conversations` | **2** componentes |
-| `@tag:data:auth` | Entidad `auth` | **2** componentes |
+| `@tag:data:auth` | Entidad `auth` | **10** componentes |
 | `@tag:data:brain` | Entidad `brain` | **3** componentes |
-| `@tag:data:brain_backlog` | Entidad `brain_backlog` | **5** componentes |
+| `@tag:data:brain_backlog` | Entidad `brain_backlog` | **12** componentes |
 | `@tag:data:brain_eval_cases` | Entidad `brain_eval_cases` | **3** componentes |
 | `@tag:data:brain_jobs` | Entidad `brain_jobs` | **1** componentes |
 | `@tag:data:brain_mailboxes` | Entidad `brain_mailboxes` | **4** componentes |
@@ -115,7 +116,7 @@ Componentes de referencia obligatoria para los agentes desarrolladores:
 
 - **DialogModal (`@tag:ui:modal`):** `src/components/ui/DialogModal.tsx`
   - *Importación:* `import { DialogModal } from '@/components/ui/DialogModal';`
-  - *Regla:* Envoltorio canónico de modal web para formularios de creación y edición. Respeta estrictamente las props declaradas ({ open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; }); NO pases props inexistentes como `footer`.
+  - *Regla:* Envoltorio canónico de modal web para formularios de creación y edición. Respeta estrictamente las props declaradas ({ open: boolean; title: string; description?: string; size?: 'md' | 'xl'; onClose: () => void; children: ReactNode; }); NO pases props inexistentes como `footer`.
 
 ---
 

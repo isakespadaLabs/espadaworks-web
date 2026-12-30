@@ -1,8 +1,8 @@
 {
   "project": "espadaworks-web",
-  "updatedAt": "2026-12-29T12:53:39.117Z",
+  "updatedAt": "2026-12-30T11:33:51.740Z",
   "summary": {
-    "totalComponents": 103,
+    "totalComponents": 118,
     "canonicalCount": 1,
     "flowCount": 5
   },
@@ -12,8 +12,8 @@
       "type": "modal",
       "relativePath": "src/components/ui/DialogModal.tsx",
       "importStatement": "import { DialogModal } from '@/components/ui/DialogModal';",
-      "propsSignature": "{ open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; }",
-      "usageRule": "Envoltorio canónico de modal web para formularios de creación y edición. Respeta estrictamente las props declaradas ({ open: boolean; title: string; description?: string; onClose: () => void; children: ReactNode; }); NO pases props inexistentes como `footer`."
+      "propsSignature": "{ open: boolean; title: string; description?: string; size?: 'md' | 'xl'; onClose: () => void; children: ReactNode; }",
+      "usageRule": "Envoltorio canónico de modal web para formularios de creación y edición. Respeta estrictamente las props declaradas ({ open: boolean; title: string; description?: string; size?: 'md' | 'xl'; onClose: () => void; children: ReactNode; }); NO pases props inexistentes como `footer`."
     }
   },
   "flows": [
@@ -59,6 +59,44 @@
     }
   ],
   "tags": {
+    "@tag:api:route": [
+      "src/app/api/auth/change-password/route.ts",
+      "src/app/api/auth/login/route.ts",
+      "src/app/api/auth/logout/route.ts",
+      "src/app/api/auth/me/route.ts",
+      "src/app/api/auth/signup/route.ts",
+      "src/app/api/brain/[...path]/route.ts"
+    ],
+    "@tag:flow:auth": [
+      "src/app/api/auth/change-password/route.ts",
+      "src/app/api/auth/login/route.ts",
+      "src/app/api/auth/logout/route.ts",
+      "src/app/api/auth/me/route.ts",
+      "src/app/api/auth/signup/route.ts",
+      "src/app/login/page.tsx",
+      "src/components/auth/LoginPage.tsx",
+      "src/lib/auth/auth-mode.ts",
+      "src/lib/auth/local-session.server.ts",
+      "src/middleware.ts"
+    ],
+    "@tag:data:auth": [
+      "src/app/api/auth/change-password/route.ts",
+      "src/app/api/auth/login/route.ts",
+      "src/app/api/auth/logout/route.ts",
+      "src/app/api/auth/me/route.ts",
+      "src/app/api/auth/signup/route.ts",
+      "src/app/api/brain/[...path]/route.ts",
+      "src/app/login/page.tsx",
+      "src/lib/auth/auth-mode.ts",
+      "src/lib/auth/local-session.server.ts",
+      "src/middleware.ts"
+    ],
+    "@tag:flow:brain": [
+      "src/app/api/brain/[...path]/route.ts",
+      "src/lib/brain/brain.client.ts",
+      "src/lib/brain/brain.http.ts",
+      "src/lib/brain/brain.schemas.ts"
+    ],
     "@tag:ui:screen": [
       "src/app/brain/assets/page.tsx",
       "src/app/brain/assets/[slug]/page.tsx",
@@ -126,16 +164,30 @@
     "@tag:flow:backlog": [
       "src/app/brain/backlog/page.tsx",
       "src/components/backlog/BacklogBadges.tsx",
+      "src/components/backlog/BacklogChangelogCard.tsx",
       "src/components/backlog/BacklogCreateModal.tsx",
+      "src/components/backlog/BacklogDetailModal.tsx",
+      "src/components/backlog/BacklogGovernanceCard.tsx",
       "src/components/backlog/BacklogItemCard.tsx",
-      "src/components/backlog/BacklogPage.tsx"
+      "src/components/backlog/BacklogKanbanBoard.tsx",
+      "src/components/backlog/BacklogKanbanCard.tsx",
+      "src/components/backlog/BacklogPage.tsx",
+      "src/lib/brain/changelog.schemas.ts",
+      "src/lib/brain/governance.schemas.ts"
     ],
     "@tag:data:brain_backlog": [
       "src/app/brain/backlog/page.tsx",
       "src/components/backlog/BacklogBadges.tsx",
+      "src/components/backlog/BacklogChangelogCard.tsx",
       "src/components/backlog/BacklogCreateModal.tsx",
+      "src/components/backlog/BacklogDetailModal.tsx",
+      "src/components/backlog/BacklogGovernanceCard.tsx",
       "src/components/backlog/BacklogItemCard.tsx",
-      "src/components/backlog/BacklogPage.tsx"
+      "src/components/backlog/BacklogKanbanBoard.tsx",
+      "src/components/backlog/BacklogKanbanCard.tsx",
+      "src/components/backlog/BacklogPage.tsx",
+      "src/lib/brain/changelog.schemas.ts",
+      "src/lib/brain/governance.schemas.ts"
     ],
     "@tag:flow:client-admin": [
       "src/app/brain/clients/page.tsx",
@@ -230,20 +282,12 @@
       "src/components/radar/RadarItemCard.tsx",
       "src/components/radar/RadarPage.tsx"
     ],
-    "@tag:flow:auth": [
-      "src/app/login/page.tsx",
-      "src/components/auth/LoginPage.tsx",
-      "src/middleware.ts"
-    ],
-    "@tag:data:auth": [
-      "src/app/login/page.tsx",
-      "src/middleware.ts"
-    ],
     "@tag:ui:modal": [
       "src/app/portal/layout.tsx",
       "src/components/assets/AssetCreateModal.tsx",
       "src/components/assistant/BackupRestoreModal.tsx",
       "src/components/backlog/BacklogCreateModal.tsx",
+      "src/components/backlog/BacklogDetailModal.tsx",
       "src/components/portal/PortalShell.tsx",
       "src/components/shell/BrainShell.tsx",
       "src/components/ui/DialogModal.tsx"
@@ -267,6 +311,8 @@
     ],
     "@tag:core:module": [
       "src/app/robots.ts",
+      "src/lib/auth/auth-mode.ts",
+      "src/lib/auth/local-session.server.ts",
       "src/lib/brain/brain.http.ts",
       "src/lib/supabase/client.ts",
       "src/lib/supabase/server.ts",
@@ -282,7 +328,10 @@
     "@tag:ui:card": [
       "src/components/assets/AssetReposCard.tsx",
       "src/components/assistant/McpServerExposureCard.tsx",
+      "src/components/backlog/BacklogChangelogCard.tsx",
+      "src/components/backlog/BacklogGovernanceCard.tsx",
       "src/components/backlog/BacklogItemCard.tsx",
+      "src/components/backlog/BacklogKanbanCard.tsx",
       "src/components/clients/ClientProjectAdminCard.tsx",
       "src/components/inbox/AnalysisCriticCard.tsx",
       "src/components/inbox/GoldenEvalCaseCard.tsx",
@@ -307,6 +356,7 @@
       "src/components/assistant/SkillsTab.tsx",
       "src/components/assistant/WorkingMemoryTab.tsx",
       "src/components/backlog/BacklogBadges.tsx",
+      "src/components/backlog/BacklogKanbanBoard.tsx",
       "src/components/inbox/AnalysisCorrectionForm.tsx",
       "src/components/inbox/GoldenEvalControl.tsx",
       "src/components/inbox/VerdictBadge.tsx",
@@ -493,18 +543,15 @@
       "src/lib/brain/presales.client.ts",
       "src/lib/brain/skills.client.ts"
     ],
-    "@tag:flow:brain": [
-      "src/lib/brain/brain.client.ts",
-      "src/lib/brain/brain.http.ts",
-      "src/lib/brain/brain.schemas.ts"
-    ],
     "@tag:data:brain": [
       "src/lib/brain/brain.client.ts",
       "src/lib/brain/brain.http.ts",
       "src/lib/brain/brain.schemas.ts"
     ],
     "@tag:api:schema": [
-      "src/lib/brain/brain.schemas.ts"
+      "src/lib/brain/brain.schemas.ts",
+      "src/lib/brain/changelog.schemas.ts",
+      "src/lib/brain/governance.schemas.ts"
     ],
     "@tag:flow:evals": [
       "src/lib/brain/evals.client.ts"
@@ -534,6 +581,72 @@
     ]
   },
   "files": [
+    {
+      "path": "src/app/api/auth/change-password/route.ts",
+      "module": "auth",
+      "tags": [
+        "@tag:api:route",
+        "@tag:flow:auth",
+        "@tag:data:auth"
+      ],
+      "summary": "Cambio de contraseña en modo local (`POST /api/auth/change-password`) rotando la cookie `HttpOnly` con el nuevo JWT emitido por `labs-brain`.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/api/auth/login/route.ts",
+      "module": "auth",
+      "tags": [
+        "@tag:api:route",
+        "@tag:flow:auth",
+        "@tag:data:auth"
+      ],
+      "summary": "Login local vía `labs-brain` (`POST /api/v1/auth/login`) emitiendo cookie `HttpOnly` `ew_brain_session` sin exponer el JWT al navegador.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/api/auth/logout/route.ts",
+      "module": "auth",
+      "tags": [
+        "@tag:api:route",
+        "@tag:flow:auth",
+        "@tag:data:auth"
+      ],
+      "summary": "Cierre de sesión local eliminando la cookie `HttpOnly` `ew_brain_session`.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/api/auth/me/route.ts",
+      "module": "auth",
+      "tags": [
+        "@tag:api:route",
+        "@tag:flow:auth",
+        "@tag:data:auth"
+      ],
+      "summary": "Consulta de sesión activa en modo local (`GET /api/auth/me`) sin exponer el token JWT al navegador.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/api/auth/signup/route.ts",
+      "module": "auth",
+      "tags": [
+        "@tag:api:route",
+        "@tag:flow:auth",
+        "@tag:data:auth"
+      ],
+      "summary": "Registro de clientes en modo local (`POST /api/auth/signup`, solo Founder Edition) emitiendo cookie `HttpOnly` `ew_brain_session`.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/app/api/brain/[...path]/route.ts",
+      "module": "brain",
+      "tags": [
+        "@tag:api:route",
+        "@tag:flow:brain",
+        "@tag:data:auth"
+      ],
+      "summary": "Proxy server-side same-origin (`/api/brain/",
+      "isCanonical": false
+    },
     {
       "path": "src/app/brain/assets/page.tsx",
       "module": "assets",
@@ -975,6 +1088,17 @@
       "isCanonical": false
     },
     {
+      "path": "src/components/backlog/BacklogChangelogCard.tsx",
+      "module": "backlog",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Panel desplegable para configurar el Changelog público de una tarea y traducirlo a 5 idiomas a 0 €.",
+      "isCanonical": false
+    },
+    {
       "path": "src/components/backlog/BacklogCreateModal.tsx",
       "module": "backlog",
       "tags": [
@@ -986,6 +1110,28 @@
       "isCanonical": false
     },
     {
+      "path": "src/components/backlog/BacklogDetailModal.tsx",
+      "module": "backlog",
+      "tags": [
+        "@tag:ui:modal",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Modal de detalle completo de una tarjeta Kanban (cambio rápido de columna, Comanda Venom, descarte y edición).",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/backlog/BacklogGovernanceCard.tsx",
+      "module": "backlog",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Panel de gobernanza CTO (alto impacto), ámbito técnico y resolución de dudas IA (`decision_proposals`).",
+      "isCanonical": false
+    },
+    {
       "path": "src/components/backlog/BacklogItemCard.tsx",
       "module": "backlog",
       "tags": [
@@ -994,6 +1140,28 @@
         "@tag:data:brain_backlog"
       ],
       "summary": "Tarjeta interactiva de propuesta del Backlog con transiciones, descarte con lección opcional y Comanda Venom.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/backlog/BacklogKanbanBoard.tsx",
+      "module": "backlog",
+      "tags": [
+        "@tag:ui:component",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Tablero Kanban de 5 columnas con drag-and-drop y cajón opcional de descartadas para el Backlog.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/components/backlog/BacklogKanbanCard.tsx",
+      "module": "backlog",
+      "tags": [
+        "@tag:ui:card",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Tarjeta compacta arrastrable para el tablero Kanban del Backlog de Decisiones.",
       "isCanonical": false
     },
     {
@@ -1503,6 +1671,28 @@
       "isCanonical": false
     },
     {
+      "path": "src/lib/auth/auth-mode.ts",
+      "module": "auth",
+      "tags": [
+        "@tag:core:module",
+        "@tag:flow:auth",
+        "@tag:data:auth"
+      ],
+      "summary": "Resolución dual de modo de autenticación (`supabase` | `local`) y helpers compartidos cliente/servidor para `labs-web`.",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/auth/local-session.server.ts",
+      "module": "auth",
+      "tags": [
+        "@tag:core:module",
+        "@tag:flow:auth",
+        "@tag:data:auth"
+      ],
+      "summary": "Verificación server-side de sesión JWT local contra `labs-brain` y utilidades de cookies `HttpOnly` / protección CSRF same-origin.",
+      "isCanonical": false
+    },
+    {
       "path": "src/lib/brain/assistant.client.ts",
       "module": "assistant",
       "tags": [
@@ -1547,6 +1737,17 @@
       "isCanonical": false
     },
     {
+      "path": "src/lib/brain/changelog.schemas.ts",
+      "module": "brain",
+      "tags": [
+        "@tag:api:schema",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Esquemas Zod y helpers de extracción para metadatos de Changelog público multi-idioma.",
+      "isCanonical": false
+    },
+    {
       "path": "src/lib/brain/evals.client.ts",
       "module": "evals",
       "tags": [
@@ -1555,6 +1756,17 @@
         "@tag:data:evals"
       ],
       "summary": "Módulo de evals (evals.client.ts)",
+      "isCanonical": false
+    },
+    {
+      "path": "src/lib/brain/governance.schemas.ts",
+      "module": "brain",
+      "tags": [
+        "@tag:api:schema",
+        "@tag:flow:backlog",
+        "@tag:data:brain_backlog"
+      ],
+      "summary": "Esquemas, extractor y cliente API de gobernanza CTO y dudas IA en el Backlog.",
       "isCanonical": false
     },
     {

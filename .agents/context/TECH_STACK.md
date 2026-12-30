@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.9 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare + Capa 6 + **Client Edition `BRAIN_EDITION=client` + `/brain/mailboxes` + Cristal 3D Venom + Backlog Feedback App & 🛡️ Auditar CVEs + Tiers Venom** + Skills + MCP + Buzones IMAP `0–100`)
+> **Versión:** 2.10 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare · **Auth Local JWT HttpOnly + Proxy `/api/brain/[...path]` + Kanban 5 Columnas + Changelog Público 5 Idiomas + Gobernanza CTO + White-Label Dinámico `force-dynamic`**)
 
 ---
 
@@ -24,18 +24,17 @@
 | :--- | :--- | :--- |
 | **Framework** | Next.js (App Router) + React + TypeScript (`strict: true`) | SEO nativo (SSR/SSG) para la cara pública + protección SSR limpia de `/brain/*` y futuro `/portal/*`. |
 | **Estilos y UI** | Tailwind CSS + shadcn/ui + Lucide Icons | Código 100% inspeccionable, máxima precisión con agentes IA e identidad propia de Labs. |
-| **Autenticación y Datos** | `@supabase/supabase-js` + `@supabase/ssr` | Cookies HttpOnly en middleware/Server Components y lecturas protegidas por RLS. |
+| **Autenticación y Datos** | **Dual:** Auth Local HttpOnly JWT (`NEXT_PUBLIC_AUTH_MODE=local` + `/api/auth/*` + proxy `/api/brain/[...path]`) **o** `@supabase/supabase-js` + `@supabase/ssr` | Elimina dependencia de Supabase en instancias Brain manteniendo cookies HttpOnly SSR y 100 % retrocompatibilidad. |
 | **Validación** | Zod | Formularios y contratos tipados hacia `labs-brain`. |
 | **Hosting** | **Hetzner `CX33` + Coolify (`coolify-espadaworks-org`) + Cloudflare (`espadaworks.com`)** | Next.js 15.5.31 `output: 'standalone'` en Docker multi-stage; 0 € extra, sin restricción comercial de Vercel Hobby y en la misma organización `isakespadaLabs`. |
 
 ---
 
-## 3. Estrategia de Comunicación con Supabase y `labs-brain`
+## 3. Estrategia de Comunicación con `labs-brain` y Autenticación Dual
 
-- **Auth SSR:** gestionada por Supabase Auth vía `@supabase/ssr`. El middleware protege `/brain/*` antes de renderizar cualquier vista privada.
-- **Lecturas protegidas por RLS:** `labs-web` puede leer vistas/tablas permitidas de Supabase usando el JWT de sesión.
-- **Acciones inteligentes y operaciones del motor:** `labs-web` invoca la API REST de `labs-brain` vía `src/lib/brain/` enviando `Authorization: Bearer <access_token>`.
-- **Zero Secrets Leak:** solo usa `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_BRAIN_API_URL` y las variables opcionales de edición/marca en runtime (`BRAIN_EDITION=founder|client`, `BRAIN_BRAND_NAME`). Jamás almacena `SUPABASE_SERVICE_ROLE_KEY` ni claves de IA.
+- **Auth SSR Dual (`src/lib/auth/`, `src/lib/supabase/`, `src/middleware.ts`):** en `NEXT_PUBLIC_AUTH_MODE=local` (producción actual en `espadaworks.com` y `brain.gordite.com`), la sesión vive en cookie HttpOnly gestionada por `/api/auth/{login,signup,logout,me,change-password}` y las llamadas al Brain pasan por el proxy same-origin `src/app/api/brain/[...path]` (usando `BRAIN_API_URL` interna Docker si existe). En modo `supabase`, usa `@supabase/ssr` + `Authorization: Bearer <access_token>`.
+- **White-Label Dinámico (`src/app/layout.tsx`):** `export const dynamic = 'force-dynamic'` asegura que `<title>` y marca se resuelvan en runtime desde `BRAIN_BRAND_NAME` en cada despliegue cliente (incl. `/_not-found`).
+- **Zero Secrets Leak:** solo usa `NEXT_PUBLIC_AUTH_MODE`, `NEXT_PUBLIC_BRAIN_API_URL`, `BRAIN_API_URL` (solo servidor), `BRAIN_EDITION`, `BRAIN_BRAND_NAME` (y `NEXT_PUBLIC_SUPABASE_*` solo en modo `supabase`). Jamás almacena `SUPABASE_SERVICE_ROLE_KEY`, contraseñas ni claves de IA.
 
 ---
 
@@ -63,21 +62,13 @@ labs-web/
     ├── middleware.ts             # Protección SSR de /brain/*, /portal/* y /preview/* (bloquea rutas agencia en BRAIN_EDITION=client)
     ├── lib/                      # Capa de datos y clientes (sin UI)
     │   ├── utils.ts              # Helper cn() (clsx + tailwind-merge)
-    │   ├── supabase/
-    │   │   ├── client.ts         # Cliente navegador (@supabase/ssr)
-    │   │   └── server.ts         # Cliente servidor + getOwnerSession()
+    │   ├── auth/                 # Auth dual (`auth-mode.ts`, `local-session.server.ts`)
+    │   ├── supabase/             # Cliente navegador/servidor (@supabase/ssr) + getOwnerSession()
     │   └── brain/                # Clientes tipados + schemas Zod por dominio
-    │       ├── brain.http.ts
-    │       ├── brain.schemas.ts
-    │       ├── portal.client.ts
-    │       ├── presales.client.ts       # Polling asíncrono (Web + Instagram), capabilities Apify, STOP y quality_tier C/B/A
-    │       ├── assistant.client.ts      # Mensajes con Reply, canal activo y selectMessageOption
-    │       ├── evals.client.ts          # Capa 6: Runner de Golden Evals (casos, modelos, ejecuciones y edición/archivado)
-    │       ├── living-brain.client.ts   # Capa 6: Working/Episodic Memory, Pending Actions, Tiers, Reflect y Backup/Restore JSON
-    │       ├── mailbox.client.ts        # Buzones IMAP multi-cuenta (CRUD, test conexión, resumen privado 0–100 y 1 clic al Backlog)
-    │       ├── skills.client.ts         # Anillo 2a: Skills Declarativas brain_skills (CRUD + exportar/importar Packs JSON public_safe)
-    │       ├── mcp.client.ts            # Anillo 2b: Cliente MCP Dinámico brain_mcp_servers (CRUD, presets oficiales, estado serverExposure /mcp + sync tools/list)
-    │       └── brain.client.ts
+    │       ├── brain.{http,schemas,client}.ts
+    │       ├── changelog.schemas.ts     # Extractor/cliente Changelog público 5 idiomas
+    │       ├── governance.schemas.ts    # Gobernanza CTO (keywords + venom_spec_md), propuestas IA y endpoints
+    │       └── {portal,presales,assistant,evals,living-brain,mailbox,skills,mcp}.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
     │   │   ├── EspadaWorksLogo.tsx
@@ -120,11 +111,8 @@ labs-web/
     │   │   ├── RadarMailboxesCard.tsx
     │   │   ├── RadarSourcesCard.tsx
     │   │   └── RadarPage.tsx
-    │   ├── backlog/              # Capa 3.5: Bandeja de Decisiones + Comandas Venom
-    │   │   ├── BacklogBadges.tsx
-    │   │   ├── BacklogCreateModal.tsx
-    │   │   ├── BacklogItemCard.tsx
-    │   │   └── BacklogPage.tsx
+    │   ├── backlog/              # Capa 3.5: Kanban 5 cols, Changelog público 5 idiomas, Gobernanza CTO y Comandas Venom
+    │   │   └── Backlog{Badges,CreateModal,DetailModal,KanbanBoard,KanbanCard,ChangelogCard,GovernanceCard,ItemCard,Page}.tsx
     │   ├── clients/              # Capa 4 (Owner): Gestor comercial de Leads y Clientes contratados
     │   │   ├── ClientProjectAdminCard.tsx
     │   │   └── ClientsAdminPage.tsx
@@ -167,6 +155,9 @@ labs-web/
         ├── layout.tsx
         ├── page.tsx              # Renderiza <LandingPage /> (redirige a /brain en runtime si BRAIN_EDITION=client)
         ├── robots.ts             # Bloquea /brain, /portal y /login en buscadores
+        ├── api/                  # Rutas Route Handler (Auth local HttpOnly + proxy same-origin al Brain)
+        │   ├── auth/{login,signup,logout,me,change-password}/route.ts
+        │   └── brain/[...path]/route.ts
         ├── login/
         │   └── page.tsx          # Renderiza <LoginPage edition brandName /> (privado sin registro en Client Edition)
         ├── preview/
