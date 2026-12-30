@@ -62,6 +62,9 @@ export function BacklogKanbanCard({
   const reportCount = item.report_count ?? 1;
   const showReports = item.source_type === 'app_feedback' || reportCount > 1;
   const appName = typeof item.app_metadata?.app_name === 'string' ? item.app_metadata.app_name : '';
+  const isChangelogPublic = item.app_metadata?.changelog_is_public === true;
+  const targetVersion =
+    typeof item.app_metadata?.target_version === 'string' ? item.app_metadata.target_version.trim() : '';
 
   return (
     <div
@@ -83,6 +86,11 @@ export function BacklogKanbanCard({
           <StatusBadge tone={item.priority_score >= 80 ? 'danger' : 'info'}>
             P{item.priority_score}
           </StatusBadge>
+          {isChangelogPublic && (
+            <StatusBadge tone={item.status === 'done' ? 'success' : 'warning'}>
+              📣 {targetVersion || 'Changelog'}
+            </StatusBadge>
+          )}
         </div>
 
         <span

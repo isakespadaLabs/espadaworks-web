@@ -99,8 +99,17 @@ export function BrainDashboardPage() {
             )}
           </div>
           <p className="mt-1 text-sm text-fg-muted">
-            Estado en vivo de <code className="font-mono">labs-brain</code>, cola de trabajos y
-            control de costes <code className="font-mono">Free-First</code>.
+            {isClientEdition ? (
+              <>
+                Estado en vivo del cerebro de <strong>{health?.brandName || 'Brain'}</strong>, cola de
+                trabajos y control de costes <code className="font-mono">Free-First</code>.
+              </>
+            ) : (
+              <>
+                Estado en vivo de <code className="font-mono">labs-brain</code>, cola de trabajos y
+                control de costes <code className="font-mono">Free-First</code>.
+              </>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -166,7 +175,7 @@ export function BrainDashboardPage() {
 
             <SurfaceCard>
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-fg-muted">Supabase DB</span>
+                <span className="text-xs font-medium text-fg-muted">Base de Datos</span>
                 <Database className="h-4 w-4 text-fg-muted" />
               </div>
               <div className="mt-3 flex items-center gap-2">

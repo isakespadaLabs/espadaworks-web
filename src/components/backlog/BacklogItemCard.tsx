@@ -27,6 +27,7 @@ import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { brainApi } from '@/lib/brain/brain.client';
 import type { BacklogItem, BacklogItemStatus } from '@/lib/brain/brain.schemas';
 import { BacklogKindBadge, BacklogStatusBadge, toSafeHttpUrl } from './BacklogBadges';
+import { BacklogChangelogCard } from './BacklogChangelogCard';
 
 interface BacklogItemCardProps {
   item: BacklogItem;
@@ -78,14 +79,15 @@ export function BacklogItemCard({
 
   const [busy, setBusy] = useState(false);
   const [generatingSpec, setGeneratingSpec] = useState(false);
+  const [changelogBusy, setChangelogBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isLocked = busy || generatingSpec || externalBusy;
+  const isLocked = busy || generatingSpec || changelogBusy || externalBusy;
 
   useEffect(() => {
-    onBusyChange?.(busy || generatingSpec);
-  }, [busy, generatingSpec, onBusyChange]);
+    onBusyChange?.(busy || generatingSpec || changelogBusy);
+  }, [busy, generatingSpec, changelogBusy, onBusyChange]);
 
   const safeSourceUrl = toSafeHttpUrl(item.source_url);
   const safePrUrl = toSafeHttpUrl(item.pr_url);
@@ -428,6 +430,13 @@ export function BacklogItemCard({
           </div>
         </div>
       )}
+
+      <BacklogChangelogCard
+        item={item}
+        externalBusy={busy || generatingSpec || externalBusy}
+        onBusyChange={setChangelogBusy}
+        onUpdated={onUpdated}
+      />
     </div>
   );
 

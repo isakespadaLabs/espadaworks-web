@@ -44,6 +44,11 @@ import {
   type UrlVerdictCode,
 } from './brain.schemas';
 import { portalBrainClient } from './portal.client';
+import {
+  translateBacklogChangelogResultSchema,
+  type BacklogChangelogPatch,
+  type TranslateBacklogChangelogResult,
+} from './changelog.schemas';
 
 export const brainApi = {
   getSystemCapabilities: (): Promise<SystemCapabilities> =>
@@ -395,6 +400,7 @@ export const brainApi = {
       venom_spec_md?: string;
       pr_url?: string | null;
       owner_notes?: string;
+      changelog?: BacklogChangelogPatch;
       save_as_lesson?: boolean;
       lesson_title?: string;
     },
@@ -406,6 +412,16 @@ export const brainApi = {
         createdLessonId: z.string().uuid().nullable(),
       }),
       { method: 'PATCH', body: JSON.stringify(payload) },
+    ),
+
+  translateBacklogChangelog: (
+    id: string,
+    opts?: { force?: boolean },
+  ): Promise<TranslateBacklogChangelogResult> =>
+    brainRequest(
+      `/api/v1/backlog/${encodeURIComponent(id)}/changelog/translate`,
+      translateBacklogChangelogResultSchema,
+      { method: 'POST', body: JSON.stringify(opts ?? {}) },
     ),
 
   generateBacklogVenomSpec: (id: string): Promise<BacklogItem> =>
