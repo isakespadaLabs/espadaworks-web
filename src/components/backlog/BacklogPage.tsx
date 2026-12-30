@@ -88,7 +88,7 @@ export function BacklogPage() {
     if (!opts?.preserveAlerts) setError(null);
     try {
       const [fetchedItems, fetchedAssets, caps] = await Promise.all([
-        brainApi.listBacklogItems({ limit: 150 }),
+        brainApi.listBacklogItems({ limit: 500 }),
         brainApi.listAssets().catch(() => []),
         brainApi.getSystemCapabilities().catch(() => null),
       ]);
