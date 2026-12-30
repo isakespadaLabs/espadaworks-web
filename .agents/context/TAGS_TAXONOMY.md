@@ -1,7 +1,7 @@
 # 🏷️ Taxonomía Oficial de @tags Semánticos
 
 > **Generado automáticamente por La Churrería (El Arquitecto)**
-> **Última sincronización:** 2026-12-30 11:33:51 UTC
+> **Última sincronización:** 2026-12-30 14:42:09 UTC
 > **Cobertura de Indexación:** 118 archivos analizados (100% clasificados con tríada completa)
 
 ---

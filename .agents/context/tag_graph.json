@@ -1,21 +1,11 @@
 {
-  "project": "espadaworks-web",
-  "updatedAt": "2026-12-30T11:33:51.740Z",
+  "updatedAt": "2026-12-30T14:42:09.206Z",
   "summary": {
     "totalComponents": 118,
-    "canonicalCount": 1,
+    "canonicalCount": 0,
     "flowCount": 5
   },
-  "canonicalComponents": {
-    "modal": {
-      "name": "DialogModal",
-      "type": "modal",
-      "relativePath": "src/components/ui/DialogModal.tsx",
-      "importStatement": "import { DialogModal } from '@/components/ui/DialogModal';",
-      "propsSignature": "{ open: boolean; title: string; description?: string; size?: 'md' | 'xl'; onClose: () => void; children: ReactNode; }",
-      "usageRule": "Envoltorio canónico de modal web para formularios de creación y edición. Respeta estrictamente las props declaradas ({ open: boolean; title: string; description?: string; size?: 'md' | 'xl'; onClose: () => void; children: ReactNode; }); NO pases props inexistentes como `footer`."
-    }
-  },
+  "canonicalComponents": {},
   "flows": [
     {
       "id": "panel-de-control-de-activos-y-contexto-vivo",
@@ -1150,7 +1140,7 @@
         "@tag:flow:backlog",
         "@tag:data:brain_backlog"
       ],
-      "summary": "Tablero Kanban de 5 columnas con drag-and-drop y cajón opcional de descartadas para el Backlog.",
+      "summary": "Tablero Kanban de 6 columnas (+ columna opcional Ignoradas a la derecha) con drag-and-drop y scroll por columna.",
       "isCanonical": false
     },
     {

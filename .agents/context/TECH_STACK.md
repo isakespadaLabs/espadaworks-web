@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.10 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare · **Auth Local JWT HttpOnly + Proxy `/api/brain/[...path]` + Kanban 5 Columnas + Changelog Público 5 Idiomas + Gobernanza CTO + White-Label Dinámico `force-dynamic`**)
+> **Versión:** 2.11 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare · **Auth Local JWT HttpOnly + Proxy `/api/brain/[...path]` + Kanban 6 Cols (`En pruebas`) + `Ignoradas` ocultable + Activos en Core Cliente con Candado CTO + Changelog 5 Idiomas + Gobernanza CTO**)
 
 ---
 
@@ -59,7 +59,7 @@ labs-web/
 ├── tsconfig.json
 ├── .env.example
 └── src/
-    ├── middleware.ts             # Protección SSR de /brain/*, /portal/* y /preview/* (bloquea rutas agencia en BRAIN_EDITION=client)
+    ├── middleware.ts             # Protección SSR de /brain/*, /portal/* y /preview/* (bloquea rutas agencia en BRAIN_EDITION=client; permite /brain/assets en Core Cliente)
     ├── lib/                      # Capa de datos y clientes (sin UI)
     │   ├── utils.ts              # Helper cn() (clsx + tailwind-merge)
     │   ├── auth/                 # Auth dual (`auth-mode.ts`, `local-session.server.ts`)
