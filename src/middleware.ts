@@ -23,7 +23,6 @@ interface CookieToSet {
 const CLIENT_BLOCKED_PREFIXES = [
   '/portal',
   '/preview',
-  '/brain/assets',
   '/brain/inbox',
   '/brain/radar',
   '/brain/clients',
