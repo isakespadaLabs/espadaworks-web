@@ -103,8 +103,9 @@ Para maximizar la precisión de los agentes (Antigravity + instancia propia de L
    - `src/components/portal/ClientProposalCard.tsx` (`@tag:ui:card`) — Tarjeta de propuesta y maqueta interactiva publicada dentro de `/portal`.
    - `src/components/studio/StudioWorkspace.tsx` (`@tag:ui:panel`) — Panel principal de `/brain/studio`: selector `Proyecto → N Cuentas`, navegación semanal ISO (`shiftIsoWeek`), badges de Drive/Worker/MCP, banners globales de error con recuperación `Reintentar`, generación IA (`Tier C/B/A`, `replace_planned`) con guarda de secuencia anti-race, borrado de canal con limpieza inmediata de piezas `CASCADE` y disparo manual de Stories.
    - `src/components/studio/StudioProjectModal.tsx` (`@tag:ui:modal`) — Modal canónico (`DialogModal`) para crear Proyectos (objetivo, nicho, referentes, anti-copia, Drive raíz, Memoria Viva) y Cuentas/Canales (plataforma, perfil `short`/`raw`/`promo`, cadencia semanal y días preferidos) con reset automático en `useEffect([mode])` y cierre bloqueado durante guardado.
-   - `src/components/studio/StudioPieceCard.tsx` (`@tag:ui:card`) — Tarjeta interactiva de pieza semanal con selector de estado, selección de gancho (1 de 3), carriles del cuerpo + cierre abierto, checklist de tomas y panel de Drive/Render.
-   - `src/components/studio/StudioPieceRenderPanel.tsx` (`@tag:ui:panel`) — Panel de carpeta Google Drive `/raw/` (enlace seguro, edición/limpieza de URL, botón `Comprobar Drive`, chips de archivos detectados), botón `Enviar al Editor` (`v1..vN`), enlace de salida y caja de comentarios de revisión (`Re-enviar con cambios` preservando borrador si hay error).
+   - `src/components/studio/StudioPieceCard.tsx` (`@tag:ui:card`) — Tarjeta compacta de rodaje: franja de gancho 1-línea (`#1/#2/#3`), lista directa de `StudioShotRow`, fila ultra-compacta para Stories y barra Drive/Editor.
+   - `src/components/studio/StudioShotRow.tsx` (`@tag:ui:component`) — Fila por clip (duración, tipo, plano, qué decir) con subida resumable directa a Google Drive (`%` en vivo) que cambia la fila a verde al subir.
+   - `src/components/studio/StudioPieceRenderPanel.tsx` (`@tag:ui:panel`) — Barra inferior compacta de Drive (`Abrir Drive`, `Sincronizar Drive`), botón `Enviar al Editor`, vídeo generado y caja de correcciones `v1→vN`.
 
 ## 🏛️ Componentes Canónicos Detectados por La Churrería
 

@@ -2,7 +2,7 @@
  * @file StudioPieceRenderPanel.tsx
  * @module studio
  * @tags @tag:ui:panel @tag:flow:studio @tag:data:studio
- * @summary Panel de Google Drive /raw/, envío por MCP/cola al editor GPU y bucle de revisión v1..vN.
+ * @summary Barra inferior compacta de Drive, envío al editor GPU y revisión iterativa v1..vN.
  */
 'use client';
 
@@ -55,6 +55,9 @@ export function StudioPieceRenderPanel({
   const outputLink = safeUrl(latestVersion?.drive_output_url);
   const isBusy = busy !== null;
 
+  const attachedIds = new Set(piece.shots_checklist_json.map((s) => s.uploaded_file_id).filter(Boolean));
+  const extraFiles = piece.detected_raw_files_json.filter((f) => !attachedIds.has(f.id));
+
   async function submitDriveUrl() {
     const ok = await onSaveDriveUrl(manualDriveUrl.trim() || null);
     if (ok) setEditingDriveUrl(false);
@@ -68,15 +71,8 @@ export function StudioPieceRenderPanel({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-bg/70 p-3.5">
+    <div className="space-y-2 border-t border-border/70 pt-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-medium text-fg">
-          <FolderOpen className="h-4 w-4 text-accent" />
-          <span>Carpeta Drive `/raw/`</span>
-          <StatusBadge tone={piece.detected_raw_files_json.length > 0 ? 'success' : 'neutral'}>
-            {piece.detected_raw_files_json.length} archivo(s)
-          </StatusBadge>
-        </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {driveLink && (
             <>
@@ -84,8 +80,9 @@ export function StudioPieceRenderPanel({
                 href={driveLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-fg hover:bg-surface-muted"
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-bg px-2.5 py-1 text-xs font-medium text-fg-muted hover:text-fg"
               >
+                <FolderOpen className="h-3.5 w-3.5 text-accent" />
                 Abrir Drive
                 <ExternalLink className="h-3 w-3" />
               </a>
@@ -94,35 +91,41 @@ export function StudioPieceRenderPanel({
                 disabled={isBusy}
                 onClick={() => setEditingDriveUrl((v) => !v)}
                 aria-label="Editar URL de Google Drive"
-                className="rounded-lg border border-border bg-surface p-1.5 text-fg-muted hover:text-fg disabled:opacity-50"
+                className="rounded-lg border border-border bg-bg p-1 text-fg-muted hover:text-fg disabled:opacity-50"
               >
-                <Pencil className="h-3.5 w-3.5" />
+                <Pencil className="h-3 w-3" />
               </button>
             </>
           )}
           {driveConfigured && (
             <ActionButton
-              variant="secondary"
+              variant="ghost"
               loading={busy === 'drive'}
               disabled={isBusy}
               onClick={() => void onCheckDrive()}
-              className="px-2.5 py-1.5 text-xs"
+              className="px-2 py-1 text-xs"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Comprobar Drive
+              Sincronizar Drive
             </ActionButton>
           )}
-          <ActionButton
-            variant="primary"
-            loading={busy === 'dispatch'}
-            disabled={isBusy || latestVersion?.status === 'queued' || latestVersion?.status === 'rendering'}
-            onClick={() => void onDispatch()}
-            className="px-3 py-1.5 text-xs"
-          >
-            <Send className="h-3.5 w-3.5" />
-            {latestVersion ? `Re-render (v${latestVersion.version_num + 1})` : 'Enviar al Editor'}
-          </ActionButton>
+          {extraFiles.length > 0 && (
+            <span className="text-[11px] text-fg-muted">
+              +{extraFiles.length} clip(s) extra en Drive
+            </span>
+          )}
         </div>
+
+        <ActionButton
+          variant="primary"
+          loading={busy === 'dispatch'}
+          disabled={isBusy || latestVersion?.status === 'queued' || latestVersion?.status === 'rendering'}
+          onClick={() => void onDispatch()}
+          className="px-3 py-1.5 text-xs"
+        >
+          <Send className="h-3.5 w-3.5" />
+          {latestVersion ? `Re-render (v${latestVersion.version_num + 1})` : 'Enviar al Editor'}
+        </ActionButton>
       </div>
 
       {(!driveLink || editingDriveUrl) && (
@@ -130,36 +133,26 @@ export function StudioPieceRenderPanel({
           <input
             value={manualDriveUrl}
             onChange={(e) => setManualDriveUrl(e.target.value)}
-            placeholder="Pega URL de tu carpeta Drive /raw/ (vacío para limpiar)"
-            className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-fg"
+            placeholder="URL carpeta Drive /raw/ (vacío para limpiar)"
+            className="min-w-0 flex-1 rounded-lg border border-border bg-bg px-2.5 py-1 text-xs text-fg"
           />
           <ActionButton
             variant="secondary"
             loading={busy === 'save'}
             disabled={isBusy}
             onClick={() => void submitDriveUrl()}
-            className="px-2.5 py-1.5 text-xs"
+            className="px-2.5 py-1 text-xs"
           >
-            Guardar ruta
+            Guardar
           </ActionButton>
         </div>
       )}
 
-      {piece.detected_raw_files_json.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 text-[11px] text-fg-muted">
-          {piece.detected_raw_files_json.map((f) => (
-            <span key={f.id} className="rounded border border-border bg-surface px-2 py-0.5 font-mono">
-              {f.name} ({Math.max(1, Math.round(f.size_bytes / 1_048_576))} MB)
-            </span>
-          ))}
-        </div>
-      )}
-
       {latestVersion && (
-        <div className="space-y-2 border-t border-border/70 pt-2.5">
+        <div className="space-y-2 rounded-lg border border-border bg-bg/70 p-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-fg">Vídeo generado · v{latestVersion.version_num}</span>
+              <span className="font-semibold text-fg">Vídeo v{latestVersion.version_num}</span>
               <StatusBadge
                 tone={
                   latestVersion.status === 'ready'
@@ -193,29 +186,24 @@ export function StudioPieceRenderPanel({
               </a>
             )}
           </div>
-          {latestVersion.drive_output_path && (
-            <div className="truncate font-mono text-[11px] text-fg-muted">
-              Ruta: {latestVersion.drive_output_path}
-            </div>
-          )}
           {latestVersion.error_message && (
             <div className="text-xs text-red-400">{latestVersion.error_message}</div>
           )}
 
           {(latestVersion.status === 'ready' || latestVersion.status === 'failed') && (
-            <div className="flex flex-col gap-2 pt-1 sm:flex-row">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 value={revisionText}
                 onChange={(e) => setRevisionText(e.target.value)}
-                placeholder="Comenta fallos o ajustes (ej. 'en 0:08 cambia el plano y sube subtítulos')"
-                className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-fg"
+                placeholder="Comenta fallos o ajustes para v2 (ej. 'en 0:08 cambia plano y sube subtítulos')"
+                className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs text-fg"
               />
               <ActionButton
                 variant="secondary"
                 loading={busy === 'revise'}
                 disabled={isBusy || revisionText.trim().length < 3}
                 onClick={() => void submitRevision()}
-                className="px-3 py-1.5 text-xs"
+                className="px-3 py-1 text-xs"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Re-enviar con cambios

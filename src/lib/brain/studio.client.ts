@@ -40,8 +40,15 @@ export const shotItemSchema = z.object({
   label: z.string(),
   kind: z.enum(['talking_head', 'broll', 'screen_peek', 'voiceover']).default('broll'),
   duration_hint: z.string().default(''),
+  say_hint: z.string().default(''),
   already_recorded: z.boolean().default(false),
+  uploaded_file_id: z.string().nullish(),
+  uploaded_file_name: z.string().nullish(),
+  uploaded_file_size: z.number().nullish(),
+  uploaded_file_url: z.string().nullish(),
 });
+
+export type StudioShotItem = z.infer<typeof shotItemSchema>;
 
 export const detectedDriveFileSchema = z.object({
   id: z.string(),
@@ -174,6 +181,65 @@ export function shiftIsoWeek(weekKey: string, delta: number): string {
   return `${target.getUTCFullYear()}-W${String(nextWeek).padStart(2, '0')}`;
 }
 
+export interface DriveDirectUploadResult {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  webViewLink: string | null;
+}
+
+/** Sube el archivo directamente desde el navegador a Google Drive (0 bytes pasan por Cloudflare/Brain). */
+export function uploadFileToDriveResumable(
+  uploadUrl: string,
+  file: File,
+  mimeType: string,
+  onProgress?: (pct: number) => void,
+): Promise<DriveDirectUploadResult> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', uploadUrl, true);
+    xhr.setRequestHeader('Content-Type', mimeType);
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable && ev.total > 0) {
+        onProgress?.(Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+      }
+    };
+    xhr.onerror = () => reject(new Error('Error de red/CORS subiendo directamente a Google Drive.'));
+    xhr.onabort = () => reject(new Error('Subida cancelada.'));
+    xhr.onload = () => {
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new Error(`Google Drive rechazó la subida (HTTP ${xhr.status}).`));
+        return;
+      }
+      try {
+        const parsed = JSON.parse(xhr.responseText || '{}') as {
+          id?: string;
+          name?: string;
+          mimeType?: string;
+          size?: string | number;
+          webViewLink?: string;
+        };
+        if (!parsed.id) {
+          reject(new Error('Google Drive no devolvió ID del archivo subido.'));
+          return;
+        }
+        onProgress?.(100);
+        resolve({
+          id: parsed.id,
+          name: parsed.name || file.name,
+          mimeType: parsed.mimeType || mimeType,
+          size: Number(parsed.size) || file.size,
+          webViewLink: parsed.webViewLink ?? null,
+        });
+      } catch {
+        reject(new Error('Respuesta inesperada de Google Drive al finalizar la subida.'));
+      }
+    };
+    xhr.send(file);
+  });
+}
+
 export const studioApi = {
   getWorkspace: () => brainRequest('/api/v1/studio/workspace', studioWorkspaceSchema),
 
@@ -281,6 +347,34 @@ export const studioApi = {
         folderCreated: z.boolean(),
       }),
       { method: 'POST', body: JSON.stringify({}) },
+    ),
+
+  createShotUploadSession: (
+    pieceId: string,
+    shotId: string,
+    payload: { file_name: string; mime_type: string; size_bytes: number; origin?: string },
+  ) =>
+    brainRequest(
+      `/api/v1/studio/pieces/${pieceId}/shots/${encodeURIComponent(shotId)}/upload-session`,
+      z.object({
+        uploadUrl: z.string().url(),
+        targetFileName: z.string(),
+        mimeType: z.string(),
+        rawFolderId: z.string(),
+        rawFolderUrl: z.string(),
+      }),
+      { method: 'POST', body: JSON.stringify(payload) },
+    ),
+
+  attachShotFile: (
+    pieceId: string,
+    shotId: string,
+    payload: { file_id: string; file_name: string; mime_type: string; size_bytes: number; web_view_url?: string | null },
+  ) =>
+    brainRequest(
+      `/api/v1/studio/pieces/${pieceId}/shots/${encodeURIComponent(shotId)}/attach-file`,
+      z.object({ piece: pieceWithoutVersionsSchema }),
+      { method: 'POST', body: JSON.stringify(payload) },
     ),
 
   dispatchPiece: (pieceId: string, payload?: { notes?: string; force_queue?: boolean }) =>

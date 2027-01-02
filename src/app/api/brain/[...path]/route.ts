@@ -98,6 +98,8 @@ async function handleProxy(request: NextRequest, context: ProxyRouteContext) {
   if (accept) forwardHeaders.set('Accept', accept);
   const correlationId = request.headers.get('x-correlation-id');
   if (correlationId) forwardHeaders.set('X-Correlation-Id', correlationId);
+  const origin = request.headers.get('origin');
+  if (origin) forwardHeaders.set('Origin', origin);
 
   let bodyBuffer: ArrayBuffer | undefined;
   if (MUTATING_METHODS.has(request.method)) {

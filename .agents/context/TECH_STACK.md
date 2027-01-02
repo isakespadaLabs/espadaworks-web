@@ -145,10 +145,11 @@ labs-web/
     │   │   ├── SkillsTab.tsx
     │   │   ├── VoiceSettingsBar.tsx
     │   │   └── WorkingMemoryTab.tsx
-    │   ├── studio/               # Módulo Studio Fase 1: Proyectos→Cuentas, semana ISO, Carriles, Drive /raw/ y bucle v1→vN
+    │   ├── studio/               # Módulo Studio Fase 1: Proyectos→Cuentas, filas por clip con subida directa Drive y bucle v1→vN
     │   │   ├── StudioWorkspace.tsx
     │   │   ├── StudioProjectModal.tsx
     │   │   ├── StudioPieceCard.tsx
+    │   │   ├── StudioShotRow.tsx
     │   │   └── StudioPieceRenderPanel.tsx
     │   └── portal/               # Capa 4 + 4.5 (Multi-Tenant): Hub de Servicios + propuestas/maquetas
     │       ├── PortalShell.tsx
