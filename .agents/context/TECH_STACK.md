@@ -1,7 +1,7 @@
 # 🛠️ Stack y Arquitectura Técnica — `espadaworks-web` (TECH_STACK.md)
 
 > **Especificación técnica AI-First y *dogfooding* nativo con Venom (`la-churreria`).**
-> **Versión:** 2.11 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare · **Auth Local JWT HttpOnly + Proxy `/api/brain/[...path]` + Kanban 6 Cols (`En pruebas`) + `Ignoradas` ocultable + Activos en Core Cliente con Candado CTO + Changelog 5 Idiomas + Gobernanza CTO**)
+> **Versión:** 2.12 (Producción 24/7 en Hetzner CX33 + Coolify + Cloudflare · **Auth Local JWT HttpOnly + Proxy `/api/brain/[...path]` + Kanban 6 Cols (`En pruebas`) + `Ignoradas` ocultable + Activos en Core Cliente con Candado CTO + Changelog 5 Idiomas + Gobernanza CTO + Módulo Studio (`/brain/studio` Fase 1)**)
 
 ---
 
@@ -68,7 +68,7 @@ labs-web/
     │       ├── brain.{http,schemas,client}.ts
     │       ├── changelog.schemas.ts     # Extractor/cliente Changelog público 5 idiomas
     │       ├── governance.schemas.ts    # Gobernanza CTO (keywords + venom_spec_md), propuestas IA y endpoints
-    │       └── {portal,presales,assistant,evals,living-brain,mailbox,skills,mcp}.client.ts
+    │       └── {portal,presales,assistant,evals,living-brain,mailbox,skills,mcp,studio}.client.ts
     ├── components/               # Compatible 100% con la-churreria/src/indexer.ts
     │   ├── ui/                   # Primitivos canónicos protegidos (Modo Noche + Día)
     │   │   ├── EspadaWorksLogo.tsx
@@ -111,7 +111,7 @@ labs-web/
     │   │   ├── RadarMailboxesCard.tsx
     │   │   ├── RadarSourcesCard.tsx
     │   │   └── RadarPage.tsx
-    │   ├── backlog/              # Capa 3.5: Kanban 5 cols, Changelog público 5 idiomas, Gobernanza CTO y Comandas Venom
+    │   ├── backlog/              # Capa 3.5: Kanban 6 cols + Ignoradas, Changelog público 5 idiomas, Gobernanza CTO y Comandas Venom
     │   │   └── Backlog{Badges,CreateModal,DetailModal,KanbanBoard,KanbanCard,ChangelogCard,GovernanceCard,ItemCard,Page}.tsx
     │   ├── clients/              # Capa 4 (Owner): Gestor comercial de Leads y Clientes contratados
     │   │   ├── ClientProjectAdminCard.tsx
@@ -145,6 +145,11 @@ labs-web/
     │   │   ├── SkillsTab.tsx
     │   │   ├── VoiceSettingsBar.tsx
     │   │   └── WorkingMemoryTab.tsx
+    │   ├── studio/               # Módulo Studio Fase 1: Proyectos→Cuentas, semana ISO, Carriles, Drive /raw/ y bucle v1→vN
+    │   │   ├── StudioWorkspace.tsx
+    │   │   ├── StudioProjectModal.tsx
+    │   │   ├── StudioPieceCard.tsx
+    │   │   └── StudioPieceRenderPanel.tsx
     │   └── portal/               # Capa 4 + 4.5 (Multi-Tenant): Hub de Servicios + propuestas/maquetas
     │       ├── PortalShell.tsx
     │       ├── ClientProposalCard.tsx
@@ -178,6 +183,8 @@ labs-web/
         │   │   └── page.tsx      # Renderiza <RadarPage />
         │   ├── backlog/
         │   │   └── page.tsx      # Renderiza <BacklogPage />
+        │   ├── studio/
+        │   │   └── page.tsx      # Renderiza <StudioWorkspace /> (Estudio Vídeo · opt-in en Client Edition)
         │   ├── clients/
         │   │   └── page.tsx      # Renderiza <ClientsAdminPage />
         │   ├── assets/

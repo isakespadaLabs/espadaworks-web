@@ -8,6 +8,7 @@
 
 import {
   Activity,
+  Clapperboard,
   ClipboardList,
   Cpu,
   Database,
@@ -52,11 +53,13 @@ const FOUNDER_DEFAULT_MODULES = [
   'coolify',
   'evals',
   'jobs',
+  'studio',
 ];
 
 const allNavItems = [
   { href: '/brain', label: 'Dashboard', icon: Activity, moduleKey: null },
   { href: '/brain/assistant', label: 'Voz / Asistente', icon: Mic, moduleKey: 'assistant' },
+  { href: '/brain/studio', label: 'Estudio Vídeo', icon: Clapperboard, moduleKey: 'studio' },
   { href: '/brain/mailboxes', label: 'Correo IMAP', icon: Mail, moduleKey: 'mailbox' },
   { href: '/brain/backlog', label: 'Backlog', icon: ClipboardList, moduleKey: 'backlog' },
   { href: '/brain/inbox', label: 'Inbox URLs', icon: Inbox, moduleKey: 'analyzer' },
